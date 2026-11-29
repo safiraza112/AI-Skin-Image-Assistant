@@ -81,6 +81,10 @@ class SettingsService {
   static String? normalizeBaseUrl(String input) {
     var value = input.trim();
     if (value.isEmpty) return null;
+    final lower = value.toLowerCase();
+    if (lower.contains('://') && !lower.startsWith('http://') && !lower.startsWith('https://')) {
+      return null; // e.g. ftp://... is not allowed
+    }
     if (!value.startsWith('http://') && !value.startsWith('https://')) {
       value = 'http://$value';
     }
