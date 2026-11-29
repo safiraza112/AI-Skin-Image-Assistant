@@ -21,7 +21,7 @@ This repo has a GitHub Actions workflow (`.github/workflows/build-apk.yml`) that
 3. builds the Android APK with the model inside (AI runs on the phone, offline),
 4. publishes `SkinAssistant.apk` on the **Releases** page.
 
-Steps:
+Steps :
 1. Make the GitHub repo **Public** (Actions minutes are unlimited/free for public repos).
 2. Push the project (see §4 below).
 3. Open the repo → **Actions** tab → wait for "Train model & build APK" to turn green
