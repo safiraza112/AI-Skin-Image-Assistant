@@ -138,7 +138,11 @@ jobs:
             sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 26/; s/minSdk = flutter.minSdkVersion/minSdk = 26/' android/app/build.gradle
             grep -n "minSdk" android/app/build.gradle || true
           fi
-
+                    # tflite_flutter compiles Java for 11 but Kotlin for 17 -> allow the mismatch
+          if ! grep -q "kotlin.jvm.target.validation.mode" android/gradle.properties; then
+            printf '\nkotlin.jvm.target.validation.mode=IGNORE\n' >> android/gradle.properties
+          fi
+          cat android/gradle.properties
       - name: Use a fixed signing key (so new APKs install over old ones)
         run: |
           mkdir -p ~/.android
