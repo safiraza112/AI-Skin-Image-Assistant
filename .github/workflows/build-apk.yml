@@ -117,7 +117,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'   # Android lint in new AGP needs JDK 21
 
       - uses: subosito/flutter-action@v2
         with:
@@ -159,13 +159,13 @@ jobs:
           # 1) Global Gradle setting (applies to every plugin project)
           mkdir -p ~/.gradle
           printf '\nkotlin.jvm.target.validation.mode=IGNORE\n' >> ~/.gradle/gradle.properties
-          # 2) Patch the plugin itself: compile its Java code for 17 (same as Kotlin)
+          # 2) Patch the plugin itself: compile its Java code for 21 (same as Kotlin on JDK 21)
           PLUGIN_DIR=$(python3 -c "import json,urllib.parse; c=json.load(open('.dart_tool/package_config.json')); p=[x['rootUri'] for x in c['packages'] if x['name']=='tflite_flutter'][0]; print(urllib.parse.unquote(p.replace('file://','')))")
           echo "tflite_flutter at: $PLUGIN_DIR"
           for f in "$PLUGIN_DIR/android/build.gradle" "$PLUGIN_DIR/android/build.gradle.kts"; do
             if [ -f "$f" ]; then
-              sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g; s/JavaVersion.VERSION_11/JavaVersion.VERSION_17/g' "$f"
-              sed -i "s/jvmTarget = '1.8'/jvmTarget = '17'/g; s/jvmTarget = '11'/jvmTarget = '17'/g; s/jvmTarget = \"1.8\"/jvmTarget = \"17\"/g; s/jvmTarget = \"11\"/jvmTarget = \"17\"/g" "$f"
+              sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_21/g; s/JavaVersion.VERSION_11/JavaVersion.VERSION_21/g; s/JavaVersion.VERSION_17/JavaVersion.VERSION_21/g' "$f"
+              sed -i "s/jvmTarget = '1.8'/jvmTarget = '21'/g; s/jvmTarget = '11'/jvmTarget = '21'/g; s/jvmTarget = '17'/jvmTarget = '21'/g; s/jvmTarget = \"1.8\"/jvmTarget = \"21\"/g; s/jvmTarget = \"11\"/jvmTarget = \"21\"/g; s/jvmTarget = \"17\"/jvmTarget = \"21\"/g" "$f"
               echo "--- patched $f ---"
               grep -n -i "JavaVersion\|jvmTarget" "$f" || true
             fi
