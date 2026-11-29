@@ -138,11 +138,12 @@ jobs:
             sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 26/; s/minSdk = flutter.minSdkVersion/minSdk = 26/' android/app/build.gradle
             grep -n "minSdk" android/app/build.gradle || true
           fi
-                    # tflite_flutter compiles Java for 11 but Kotlin for 17 -> allow the mismatch
+          # tflite_flutter compiles Java for 11 but Kotlin for 17 -> allow the mismatch
           if ! grep -q "kotlin.jvm.target.validation.mode" android/gradle.properties; then
             printf '\nkotlin.jvm.target.validation.mode=IGNORE\n' >> android/gradle.properties
           fi
           cat android/gradle.properties
+
       - name: Use a fixed signing key (so new APKs install over old ones)
         run: |
           mkdir -p ~/.android
@@ -151,6 +152,24 @@ jobs:
       - name: Get packages
         working-directory: frontend
         run: flutter pub get
+
+      - name: Fix tflite_flutter Java/Kotlin target mismatch
+        working-directory: frontend
+        run: |
+          # 1) Global Gradle setting (applies to every plugin project)
+          mkdir -p ~/.gradle
+          printf '\nkotlin.jvm.target.validation.mode=IGNORE\n' >> ~/.gradle/gradle.properties
+          # 2) Patch the plugin itself: compile its Java code for 17 (same as Kotlin)
+          PLUGIN_DIR=$(python3 -c "import json,urllib.parse; c=json.load(open('.dart_tool/package_config.json')); p=[x['rootUri'] for x in c['packages'] if x['name']=='tflite_flutter'][0]; print(urllib.parse.unquote(p.replace('file://','')))")
+          echo "tflite_flutter at: $PLUGIN_DIR"
+          for f in "$PLUGIN_DIR/android/build.gradle" "$PLUGIN_DIR/android/build.gradle.kts"; do
+            if [ -f "$f" ]; then
+              sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g; s/JavaVersion.VERSION_11/JavaVersion.VERSION_17/g' "$f"
+              sed -i "s/jvmTarget = '1.8'/jvmTarget = '17'/g; s/jvmTarget = '11'/jvmTarget = '17'/g; s/jvmTarget = \"1.8\"/jvmTarget = \"17\"/g; s/jvmTarget = \"11\"/jvmTarget = \"17\"/g" "$f"
+              echo "--- patched $f ---"
+              grep -n -i "JavaVersion\|jvmTarget" "$f" || true
+            fi
+          done
 
       - name: Unit tests
         working-directory: frontend
