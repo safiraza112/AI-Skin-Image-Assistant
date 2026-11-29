@@ -1,0 +1,21 @@
+# =====================================================================
+# AI Skin Image Assistant - Backend requirements
+# Python 3.10 / 3.11 / 3.12 recommended (TensorFlow does not support 3.13 on all OSes)
+#
+# Install:   pip install -r requirements.txt
+# =====================================================================
+
+# ---- Core API (always required) -------------------------------------
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9      # required for multipart image uploads (/predict)
+pillow==10.4.0               # image decoding + validation
+numpy==1.26.4                # TensorFlow 2.17-2.19 need numpy < 2.2; 1.26.4 is safe
+
+# ---- Needed ONLY to load backend/models/skin_cnn_model.h5 -----------
+# Without TensorFlow (or without the .h5 file) the API still works in
+# "heuristic_fallback" mode. Keep this version close to the TensorFlow
+# version used on Google Colab when the model was trained
+# (check in Colab with:  import tensorflow as tf; print(tf.__version__)).
+tensorflow==2.19.0
+h5py>=3.11.0                 # reads the .h5 model file

@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Skin Image Assistant - Clinical Grade UI Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #e6f7f5 0%, #f1f5f9 45%, #e2e8f0 100%);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes scanLaser {
+            0% { top: 6%; opacity: 0.3; }
+            50% { top: 92%; opacity: 1; }
+            100% { top: 6%; opacity: 0.3; }
+        }
+        .animate-scan-laser {
+            animation: scanLaser 2.2s ease-in-out infinite;
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .screen-animate {
+            animation: slideUpFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col lg:flex-row items-center justify-center p-3 sm:p-6 lg:p-8 gap-8">
+
+    <!-- ===================================================================== -->
+    <!-- LEFT DESKTOP CONTROL & PRESENTATION PANEL                             -->
+    <!-- ===================================================================== -->
+    <aside class="w-full max-w-md lg:w-[400px] bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-3xl p-6 shadow-xl flex flex-col gap-5 order-2 lg:order-1">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold mb-3">
+                <span class="w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
+                Clinical-Grade Flutter UI Prototype
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-slate-900 leading-tight">AI Skin Image Assistant</h1>
+            <p class="text-xs text-slate-500 mt-1">SMI University • Dept. of Software Engineering • Final Proposal Demo</p>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Explore the complete interactive mobile application prototype. Navigate through the 3-step onboarding, run multi-symptom AI skin scans, inspect triage reports, browse the condition encyclopedia, and manage scan history.
+        </p>
+
+        <!-- Quick Screen Switcher for Supervisor Presentation -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Presentation Screen Navigator</label>
+                <span class="text-[10px] text-teal-600 font-semibold">7 Interactive Views</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="navigateTo('onboarding')" class="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/60 transition text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-teal-600 w-4"></i> 1. Onboarding & Gate
+                </button>
+                <button onclick="navigateTo('home')" class="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/60 transition text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-house text-teal-600 w-4"></i> 2. Home Dashboard
+                </button>
+                <button onclick="navigateTo('scan')" class="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/60 transition text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-camera text-teal-600 w-4"></i> 3. AI Scan Wizard
+                </button>
+                <button onclick="navigateTo('results')" class="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/60 transition text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-file-medical text-teal-600 w-4"></i> 4. Clinical Report
+                </button>
+                <button onclick="navigateTo('library')" class="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/60 transition text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-book-medical text-teal-600 w-4"></i> 5. Skin Library
+                </button>
+                <button onclick="navigateTo('history')" class="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/60 transition text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-teal-600 w-4"></i> 6. Scan History
+                </button>
+                <button onclick="navigateTo('profile')" class="col-span-2 text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/60 transition text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-user-gear text-teal-600 w-4"></i> 7. Profile, Privacy & System Architecture
+                </button>
+            </div>
+        </div>
+
+        <!-- Proposal Metadata Box -->
+        <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 space-y-2.5 shadow-inner">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-400">Project Specifications</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 font-semibold">BSE-24S-069</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Developer</span>
+                <span class="font-semibold text-white">Safi Raza</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Supervisor</span>
+                <span class="font-semibold text-white">Miss Iqra Iqbal</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Frontend / Backend</span>
+                <span class="font-semibold text-teal-300">Flutter + Python FastAPI</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">AI Backbone</span>
+                <span class="font-semibold text-teal-300">EfficientNet-B0 / MobileNet</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- CENTER REALISTIC MOBILE DEVICE FRAME                                  -->
+    <!-- ===================================================================== -->
+    <main class="order-1 lg:order-2 flex flex-col items-center">
+        <div class="relative w-[380px] sm:w-[400px] h-[835px] bg-slate-950 rounded-[54px] p-[12px] shadow-[0_30px_80px_-15px_rgba(15,23,42,0.45)] border-[3px] border-slate-800">
+            
+            <!-- Hardware Side Buttons (Visual Realism) -->
+            <div class="absolute -left-[5px] top-28 w-[3px] h-8 bg-slate-700 rounded-l"></div>
+            <div class="absolute -left-[5px] top-40 w-[3px] h-14 bg-slate-700 rounded-l"></div>
+            <div class="absolute -left-[5px] top-56 w-[3px] h-14 bg-slate-700 rounded-l"></div>
+            <div class="absolute -right-[5px] top-44 w-[3px] h-20 bg-slate-700 rounded-r"></div>
+
+            <!-- Dynamic Island -->
+            <div class="absolute top-[20px] left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full z-40 flex items-center justify-between px-3 border border-slate-800/80">
+                <span class="w-2 h-2 rounded-full bg-emerald-500/80 animate-pulse"></span>
+                <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-700"></div>
+            </div>
+
+            <!-- Phone Inner Screen -->
+            <div class="relative w-full h-full bg-[#F8FAFC] rounded-[42px] overflow-hidden flex flex-col">
+                
+                <!-- Status Bar -->
+                <div id="statusBar" class="h-11 px-6 pt-2 flex items-center justify-between text-[11px] font-semibold text-slate-800 bg-white/90 backdrop-blur-md z-30 shrink-0 transition-colors">
+                    <span>9:41</span>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-signal text-[10px]"></i>
+                        <i class="fa-solid fa-wifi text-[10px]"></i>
+                        <i class="fa-solid fa-battery-full text-xs"></i>
+                    </div>
+                </div>
+
+                <!-- Non-Intrusive Toast Notification -->
+                <div id="appToast" class="hidden absolute top-13 left-4 right-4 z-50 bg-slate-900/95 backdrop-blur-md text-white text-xs px-4 py-3 rounded-2xl shadow-xl border border-slate-700/70 flex items-center gap-2.5 transition-all">
+                    <i id="toastIcon" class="fa-solid fa-circle-check text-teal-400"></i>
+                    <span id="toastMessage" class="flex-1 font-medium">Action completed</span>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- SCROLLABLE APP VIEWPORT                                   -->
+                <!-- ========================================================= -->
+                <div id="screenViewport" class="flex-1 overflow-y-auto no-scrollbar relative">
+
+                    <!-- ===================================================== -->
+                    <!-- VIEW 1: ONBOARDING CAROUSEL + MEDICAL DISCLAIMER GATE -->
+                    <!-- ===================================================== -->
+                    <section id="screen-onboarding" class="min-h-full bg-gradient-to-b from-teal-700 via-teal-800 to-slate-950 text-white p-5 flex flex-col justify-between screen-animate">
+                        <div class="mt-2">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold tracking-wider uppercase text-teal-100">
+                                    SMI University AI Health
+                                </span>
+                                <button onclick="jumpToSlide(2)" class="text-[11px] text-teal-200 hover:text-white font-semibold">
+                                    Skip Intro
+                                </button>
+                            </div>
+
+                            <!-- Interactive 3-Slide Onboarding Carousel -->
+                            <div id="onboardingCarousel" class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 min-h-[245px] flex flex-col justify-between transition-all">
+                                <div id="slideContent">
+                                    <!-- Injected by JS -->
+                                </div>
+
+                                <!-- Carousel Dots & Next/Prev Controls -->
+                                <div class="flex items-center justify-between mt-4 pt-3 border-t border-white/10">
+                                    <div class="flex items-center gap-1.5" id="slideDots">
+                                        <span class="w-6 h-1.5 rounded-full bg-teal-300 transition-all"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white/30 transition-all"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white/30 transition-all"></span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="prevSlide()" id="prevSlideBtn" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs disabled:opacity-30">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </button>
+                                        <button onclick="nextSlide()" id="nextSlideBtn" class="px-3 py-1.5 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-[11px] transition">
+                                            Next <i class="fa-solid fa-arrow-right ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mandatory Medical Disclaimer Gate -->
+                        <div class="bg-white text-slate-800 rounded-3xl p-4 shadow-2xl mt-4">
+                            <div class="flex items-center gap-2 text-amber-600 font-bold text-xs mb-1.5">
+                                <div class="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                                </div>
+                                <span>CLINICAL & MEDICAL DISCLAIMER</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 leading-relaxed mb-3">
+                                This AI Skin Image Assistant provides <strong>preliminary educational screening only</strong>. It does not diagnose skin diseases or prescribe medication. Always consult a qualified dermatologist.
+                            </p>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none bg-slate-50 p-2.5 rounded-xl border border-slate-200 mb-3 hover:border-teal-400 transition">
+                                <input type="checkbox" id="disclaimerCheck" checked class="mt-0.5 w-4 h-4 accent-teal-600 rounded">
+                                <span class="text-[11px] font-medium text-slate-700 leading-snug">
+                                    I acknowledge that AI insights are preliminary guidance and not a substitute for professional medical care.
+                                </span>
+                            </label>
+                            <button onclick="acceptDisclaimer()" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-xs shadow-lg shadow-teal-600/30 transition flex items-center justify-center gap-2">
+                                <span>Launch Skin Assistant</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- ===================================================== -->
+                    <!-- VIEW 2: HOME DASHBOARD                                -->
+                    <!-- ===================================================== -->
+                    <section id="screen-home" class="hidden pb-24 screen-animate">
+                        <!-- Top Personalized Header -->
+                        <div class="bg-white px-5 pt-2 pb-5 rounded-b-[32px] shadow-sm border-b border-slate-200/60">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 text-white font-display font-bold text-sm flex items-center justify-center shadow-md shadow-teal-600/20">
+                                        SR
+                                    </div>
+                                    <div>
+                                        <p class="text-[11px] font-medium text-slate-400">Assalam-o-Alaikum, Safi</p>
+                                        <h2 class="font-display text-base font-extrabold text-slate-900">Skin Health Dashboard</h2>
+                                    </div>
+                                </div>
+                                <button onclick="navigateTo('profile')" class="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center hover:border-teal-500 hover:text-teal-600 transition" title="System & Privacy">
+                                    <i class="fa-solid fa-shield-halved text-xs"></i>
+                                </button>
+                            </div>
+
+                            <!-- Hero AI Scan Card with Metrics -->
+                            <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-teal-900 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
+                                <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-teal-500/15 blur-xl"></div>
+                                <div class="relative z-10">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-[10px] font-semibold">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> EfficientNet-B0 Ready
+                                        </span>
+                                        <span id="homeTotalScansBadge" class="text-[11px] font-semibold text-slate-300">2 Saved Scans</span>
+                                    </div>
+                                    <h3 class="font-display text-lg font-bold leading-snug">Early Skin Screening & Triage</h3>
+                                    <p class="text-slate-300 text-xs mt-1 mb-4 leading-relaxed">Capture or upload a macro photo of a skin spot to get instant AI confidence & dermatologist guidance.</p>
+                                    
+                                    <button onclick="navigateTo('scan')" class="w-full py-3 px-4 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs shadow-lg shadow-teal-500/25 transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span>Start AI Skin Scan</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pt-4 space-y-5">
+                            <!-- Body Area Quick-Select Pills -->
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-display text-xs font-bold uppercase tracking-wider text-slate-500">Quick Scan by Body Area</h3>
+                                    <span class="text-[10px] text-teal-600 font-semibold">Pre-fills Context</span>
+                                </div>
+                                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                                    <button onclick="quickBodyScan('Face / Neck')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-xs font-semibold text-slate-700 shrink-0 flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-regular fa-face-smile text-teal-600"></i> Face
+                                    </button>
+                                    <button onclick="quickBodyScan('Arms / Hands')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-xs font-semibold text-slate-700 shrink-0 flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-solid fa-hand text-teal-600"></i> Arms & Hands
+                                    </button>
+                                    <button onclick="quickBodyScan('Torso / Back')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-xs font-semibold text-slate-700 shrink-0 flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-solid fa-shirt text-teal-600"></i> Torso / Back
+                                    </button>
+                                    <button onclick="quickBodyScan('Scalp / Hairline')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-xs font-semibold text-slate-700 shrink-0 flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-solid fa-head-side-virus text-teal-600"></i> Scalp
+                                    </button>
+                                    <button onclick="quickBodyScan('Legs / Feet')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-xs font-semibold text-slate-700 shrink-0 flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-solid fa-shoe-prints text-teal-600"></i> Legs / Feet
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Karachi Daily UV & Skin Protection Tip Card -->
+                            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 flex flex-col items-center justify-center shrink-0 border border-amber-300/50">
+                                    <i class="fa-solid fa-sun text-sm"></i>
+                                    <span class="text-[9px] font-extrabold mt-0.5">UV 8</span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-xs font-bold text-amber-950">Karachi UV Alert: Very High</h4>
+                                        <span class="text-[10px] font-semibold text-amber-700">SPF 50+</span>
+                                    </div>
+                                    <p class="text-[11px] text-amber-900/80 leading-snug mt-0.5">
+                                        High UV exposure can aggravate pigmentation & eczema. Apply broad-spectrum sunscreen every 2 hours.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Common Skin Conditions Carousel -->
+                            <div>
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <h3 class="font-display text-sm font-bold text-slate-800">Supported Skin Conditions</h3>
+                                    <button onclick="navigateTo('library')" class="text-[11px] font-semibold text-teal-600 hover:underline">Encyclopedia →</button>
+                                </div>
+                                <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1" id="homeConditionCards">
+                                    <!-- Populated via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity Card -->
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-display text-sm font-bold text-slate-800">Latest Screening</h3>
+                                    <button onclick="navigateTo('history')" class="text-[11px] font-semibold text-teal-600 hover:underline">View All</button>
+                                </div>
+                                <div id="homeRecentScanCard" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3 cursor-pointer hover:border-teal-400 transition">
+                                    <!-- Populated via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ===================================================== -->
+                    <!-- VIEW 3: INTERACTIVE AI SKIN SCANNER & WIZARD          -->
+                    <!-- ===================================================== -->
+                    <section id="screen-scan" class="hidden pb-24 px-5 pt-2 screen-animate">
+                        <div class="flex items-center justify-between mb-3">
+                            <button onclick="navigateTo('home')" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:border-teal-500">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <div class="text-center">
+                                <h2 class="font-display text-sm font-extrabold text-slate-900">AI Skin Scanner</h2>
+                                <p class="text-[10px] text-slate-400">Macro Vision + Symptom Context</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                                <i class="fa-solid fa-circle text-[7px] mr-1 animate-pulse"></i>API Live
+                            </span>
+                        </div>
+
+                        <!-- Camera Viewfinder / Image Viewport -->
+                        <div class="relative w-full h-60 rounded-3xl bg-slate-950 overflow-hidden shadow-lg border-2 border-slate-800 mb-3 flex items-center justify-center">
+                            <!-- Preview Container -->
+                            <div id="scanPreviewContainer" class="w-full h-full flex items-center justify-center relative">
+                                <!-- Filled by JS -->
+                            </div>
+
+                            <!-- Optional Rule-of-Thirds Grid Overlay -->
+                            <div id="cameraGridOverlay" class="hidden absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3">
+                                <div class="border-r border-b border-white/20"></div>
+                                <div class="border-r border-b border-white/20"></div>
+                                <div class="border-b border-white/20"></div>
+                                <div class="border-r border-b border-white/20"></div>
+                                <div class="border-r border-b border-white/20"></div>
+                                <div class="border-b border-white/20"></div>
+                                <div class="border-r border-white/20"></div>
+                                <div class="border-r border-white/20"></div>
+                                <div></div>
+                            </div>
+
+                            <!-- Macro Focus Reticle -->
+                            <div class="absolute inset-6 pointer-events-none">
+                                <div class="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-teal-400 rounded-tl-lg"></div>
+                                <div class="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-teal-400 rounded-tr-lg"></div>
+                                <div class="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-teal-400 rounded-bl-lg"></div>
+                                <div class="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-teal-400 rounded-br-lg"></div>
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full border border-teal-300/50"></div>
+                            </div>
+
+                            <!-- Top Viewfinder Controls (Lighting Badge, Flash, Grid) -->
+                            <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between z-10">
+                                <span id="lightingBadge" class="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-emerald-300 text-[10px] font-semibold border border-white/10 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-sun text-amber-400"></i> Optimal Lighting
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="toggleCameraFlash()" id="flashToggleBtn" class="w-7 h-7 rounded-full bg-slate-950/75 text-white/80 hover:text-amber-300 flex items-center justify-center text-xs border border-white/10" title="Toggle Flash">
+                                        <i class="fa-solid fa-bolt"></i>
+                                    </button>
+                                    <button onclick="toggleCameraGrid()" id="gridToggleBtn" class="w-7 h-7 rounded-full bg-slate-950/75 text-white/80 hover:text-teal-300 flex items-center justify-center text-xs border border-white/10" title="Toggle Alignment Grid">
+                                        <i class="fa-solid fa-border-all"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Multi-Stage CNN Inference Overlay -->
+                            <div id="scanningOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-20">
+                                <div class="absolute left-0 right-0 h-0.5 bg-teal-400 shadow-[0_0_18px_#2dd4bf] animate-scan-laser"></div>
+                                <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center mb-2.5">
+                                    <i class="fa-solid fa-microchip text-teal-300 text-xl animate-pulse"></i>
+                                </div>
+                                <p id="scanStepTitle" class="text-white font-display font-bold text-sm">Stage 1: Preprocessing...</p>
+                                <p id="scanStepSub" class="text-teal-200/80 text-[11px] mt-1">Resizing 224×224 RGB & color normalization</p>
+                                <div class="w-52 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-3">
+                                    <div id="scanProgressBar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all duration-300" style="width: 15%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Capture & Upload Action Row -->
+                        <div class="grid grid-cols-2 gap-2 mb-3.5">
+                            <button onclick="simulateCameraCapture()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-camera text-teal-400"></i>
+                                <span>Capture Frame</span>
+                            </button>
+                            <label class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:border-teal-500 text-slate-700 font-semibold text-xs cursor-pointer transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-image text-teal-600"></i>
+                                <span>Gallery Upload</span>
+                                <input type="file" id="customImageInput" accept="image/*" class="hidden" onchange="handleCustomUpload(event)">
+                            </label>
+                        </div>
+
+                        <!-- Pre-Scan Symptom & Context Intake Accordion -->
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm mb-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-sliders text-teal-600"></i> Clinical Context (Optional)
+                                </span>
+                                <span id="selectedBodyBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-700">Face / Neck</span>
+                            </div>
+
+                            <!-- Duration Pills -->
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] text-slate-400 font-semibold w-14 shrink-0">Duration:</span>
+                                <div class="flex gap-1.5 flex-1">
+                                    <button onclick="setDuration('Few Days')" class="dur-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-teal-600 text-white transition">Days</button>
+                                    <button onclick="setDuration('2–4 Weeks')" class="dur-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Weeks</button>
+                                    <button onclick="setDuration('1+ Months')" class="dur-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Months</button>
+                                </div>
+                            </div>
+
+                            <!-- Symptom Multi-Select Toggles -->
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-semibold block mb-1.5">Associated Symptoms:</span>
+                                <div class="flex flex-wrap gap-1.5" id="symptomToggles">
+                                    <button onclick="toggleSymptom(this, 'Itching')" class="sym-chip px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-teal-50 border border-teal-400 text-teal-800 transition">Itching</button>
+                                    <button onclick="toggleSymptom(this, 'Redness')" class="sym-chip px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-teal-50 border border-teal-400 text-teal-800 transition">Redness</button>
+                                    <button onclick="toggleSymptom(this, 'Scaling')" class="sym-chip px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 transition">Scaling</button>
+                                    <button onclick="toggleSymptom(this, 'Tenderness')" class="sym-chip px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 transition">Tenderness</button>
+                                    <button onclick="toggleSymptom(this, 'Dryness')" class="sym-chip px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 transition">Dryness</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6 High-Detail Clinical Sample Cases -->
+                        <div class="mb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-slate-700">Clinical Dataset Samples (HAM10000 / ISIC):</span>
+                                <span class="text-[10px] text-slate-400">6 Cases</span>
+                            </div>
+                            <div id="sampleSelectorList" class="grid grid-cols-3 gap-2">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Run AI Analysis Button -->
+                        <button id="analyzeBtn" onclick="startAIAnalysis()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-teal-600/30 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Run AI Skin Analysis</span>
+                        </button>
+                    </section>
+
+                    <!-- ===================================================== -->
+                    <!-- VIEW 4: COMPREHENSIVE CLINICAL SCREENING REPORT       -->
+                    <!-- ===================================================== -->
+                    <section id="screen-results" class="hidden pb-24 px-5 pt-2 screen-animate">
+                        <!-- Top Report Action Bar -->
+                        <div class="flex items-center justify-between mb-3">
+                            <button onclick="navigateTo('scan')" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <h2 class="font-display text-sm font-extrabold text-slate-900">AI Screening Report</h2>
+                            <button onclick="openExportModal()" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-700 text-[11px] font-semibold transition flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-share-nodes text-teal-600"></i> Share
+                            </button>
+                        </div>
+
+                        <!-- Primary Prediction & Circular Gauge Card -->
+                        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-3">
+                            <div class="flex items-center gap-3.5 mb-3.5">
+                                <div id="resultThumb" class="w-16 h-16 rounded-2xl overflow-hidden border border-slate-200 shrink-0 shadow-inner">
+                                    <!-- Image -->
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-1.5 mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold uppercase tracking-wide">AI Top Match</span>
+                                        <span id="resultContextTag" class="text-[10px] text-slate-400 font-medium truncate">• Face</span>
+                                    </div>
+                                    <h3 id="resultConditionName" class="font-display text-base font-extrabold text-slate-900 leading-tight">Mild Acne Vulgaris</h3>
+                                    <p id="resultCategory" class="text-[11px] text-slate-500 truncate mt-0.5">Inflammatory Follicular Condition</p>
+                                </div>
+                            </div>
+
+                            <!-- Confidence Meter & Inference Metrics -->
+                            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/60">
+                                <div class="flex items-center justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-slate-600">CNN Confidence Score</span>
+                                    <span id="resultConfidenceText" class="font-display font-extrabold text-teal-700 text-sm">91.4%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div id="resultConfidenceBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-700" style="width: 91%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] text-slate-400 mt-2 pt-1.5 border-t border-slate-200/60">
+                                    <span><i class="fa-solid fa-microchip mr-1 text-teal-600"></i>EfficientNet-B0</span>
+                                    <span id="resultSymptomsSummary" class="truncate max-w-[170px]">Symptoms: Itching, Redness</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Triage Urgency Banner -->
+                        <div id="urgencyBanner" class="rounded-2xl p-3.5 mb-3 border flex items-start gap-3">
+                            <div id="urgencyIconBox" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+                                <i id="urgencyIcon" class="fa-solid fa-stethoscope text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 id="urgencyTitle" class="text-xs font-bold">Dermatologist Advice: Routine Check</h4>
+                                <p id="urgencyText" class="text-[11px] leading-relaxed mt-0.5">
+                                    Monitor symptoms over 1–2 weeks. Schedule a routine visit if inflammation persists.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Top-3 Differential Probabilities Chart -->
+                        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-3">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Differential Class Probabilities</h4>
+                                <span class="text-[10px] text-slate-400">Softmax Top-3</span>
+                            </div>
+                            <div id="resultDifferentialList" class="space-y-2.5">
+                                <!-- Bars injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Tabbed Clinical Guidance (Overview | Basic Care | Red Flags) -->
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden mb-3">
+                            <div class="grid grid-cols-3 border-b border-slate-100 bg-slate-50/80 p-1">
+                                <button onclick="switchResultTab('overview')" id="tab-overview" class="result-tab py-2 rounded-xl text-[11px] font-bold bg-white text-teal-700 shadow-sm transition">
+                                    Overview
+                                </button>
+                                <button onclick="switchResultTab('care')" id="tab-care" class="result-tab py-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">
+                                    Basic Care
+                                </button>
+                                <button onclick="switchResultTab('redflags')" id="tab-redflags" class="result-tab py-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">
+                                    Red Flags
+                                </button>
+                            </div>
+
+                            <div class="p-4">
+                                <!-- Tab 1: Overview & Visual Indicators -->
+                                <div id="panel-overview" class="space-y-2.5">
+                                    <p id="resultDescription" class="text-xs text-slate-600 leading-relaxed"></p>
+                                    <div class="pt-1">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">AI Visual Feature Markers:</span>
+                                        <div id="resultSymptoms" class="flex flex-wrap gap-1.5"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Tab 2: Basic Self-Care Guidance -->
+                                <div id="panel-care" class="hidden space-y-2">
+                                    <ul id="resultCareList" class="space-y-2 text-xs text-slate-600"></ul>
+                                </div>
+
+                                <!-- Tab 3: When to See a Dermatologist (Red Flags) -->
+                                <div id="panel-redflags" class="hidden space-y-2">
+                                    <ul id="resultRedFlagsList" class="space-y-2 text-xs text-slate-600"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mandatory Clinical Disclaimer -->
+                        <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3 text-[10px] text-slate-500 leading-relaxed mb-3">
+                            <strong class="text-slate-700">Medical Disclaimer:</strong> Generated for preliminary educational awareness only. Does not replace a certified dermatologist's clinical examination or biopsy.
+                        </div>
+
+                        <!-- Bottom Report Actions -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="openExportModal()" class="py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-file-export text-teal-600"></i> Export Summary
+                            </button>
+                            <button onclick="saveCurrentToHistory(true)" class="py-3 rounded-2xl bg-teal-600 text-white font-bold text-xs hover:bg-teal-700 shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-bookmark"></i> Save to History
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- ===================================================== -->
+                    <!-- VIEW 5: SKIN CONDITION ENCYCLOPEDIA (LIBRARY TAB)     -->
+                    <!-- ===================================================== -->
+                    <section id="screen-library" class="hidden pb-24 px-5 pt-2 screen-animate">
+                        <div class="mb-3">
+                            <h2 class="font-display text-lg font-extrabold text-slate-900">Skin Encyclopedia</h2>
+                            <p class="text-[11px] text-slate-500">Clinical reference guide for AI-supported conditions</p>
+                        </div>
+
+                        <!-- Search Bar -->
+                        <div class="relative mb-3">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="librarySearchInput" oninput="filterLibrary()" placeholder="Search acne, eczema, ringworm, mole..." class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-teal-500 shadow-sm">
+                        </div>
+
+                        <!-- Category Filter Pills -->
+                        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3">
+                            <button onclick="setLibraryFilter('all', this)" class="lib-filter-btn px-3 py-1.5 rounded-xl bg-teal-600 text-white text-[11px] font-semibold shrink-0">All (6)</button>
+                            <button onclick="setLibraryFilter('routine', this)" class="lib-filter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold shrink-0">Routine Care</button>
+                            <button onclick="setLibraryFilter('prompt', this)" class="lib-filter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold shrink-0">Doctor Visit</button>
+                            <button onclick="setLibraryFilter('urgent', this)" class="lib-filter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold shrink-0">High Priority</button>
+                        </div>
+
+                        <!-- Condition Cards List -->
+                        <div id="libraryCardsContainer" class="space-y-3">
+                            <!-- Populated via JS -->
+                        </div>
+                    </section>
+
+                    <!-- ===================================================== -->
+                    <!-- VIEW 6: SCAN HISTORY & ANALYTICS TAB                  -->
+                    <!-- ===================================================== -->
+                    <section id="screen-history" class="hidden pb-24 px-5 pt-2 screen-animate">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="font-display text-lg font-extrabold text-slate-900">Scan History</h2>
+                                <p class="text-[11px] text-slate-500">Local SQLite / Firebase Encrypted Log</p>
+                            </div>
+                            <button onclick="clearHistoryDemo()" class="text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-200/70 px-2.5 py-1 rounded-xl hover:bg-rose-100 transition">
+                                Clear All
+                            </button>
+                        </div>
+
+                        <!-- Analytics Summary Card -->
+                        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Screening Overview</span>
+                                <span id="historyCountLabel" class="text-xs font-extrabold text-teal-700">2 Records</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+                                    <p id="statTotalScans" class="font-display text-base font-extrabold text-slate-900">2</p>
+                                    <p class="text-[10px] text-slate-500">Total Scans</p>
+                                </div>
+                                <div class="bg-teal-50/70 rounded-2xl p-2.5 border border-teal-100">
+                                    <p id="statAvgConf" class="font-display text-base font-extrabold text-teal-700">92.5%</p>
+                                    <p class="text-[10px] text-teal-800/70">Avg Confidence</p>
+                                </div>
+                                <div class="bg-amber-50/70 rounded-2xl p-2.5 border border-amber-100">
+                                    <p id="statFollowUps" class="font-display text-base font-extrabold text-amber-700">1</p>
+                                    <p class="text-[10px] text-amber-800/70">Doctor Visits</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- History Filter Pills -->
+                        <div class="flex gap-1.5 mb-3">
+                            <button onclick="setHistoryFilter('all', this)" class="hist-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-semibold">All Scans</button>
+                            <button onclick="setHistoryFilter('priority', this)" class="hist-filter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold">Needs Doctor</button>
+                        </div>
+
+                        <!-- History Items List -->
+                        <div id="historyListContainer" class="space-y-2.5">
+                            <!-- Populated via JS -->
+                        </div>
+                    </section>
+
+                    <!-- ===================================================== -->
+                    <!-- VIEW 7: PROFILE, PRIVACY & SYSTEM ARCHITECTURE        -->
+                    <!-- ===================================================== -->
+                    <section id="screen-profile" class="hidden pb-24 px-5 pt-2 screen-animate">
+                        <div class="mb-3">
+                            <h2 class="font-display text-lg font-extrabold text-slate-900">Profile & System Info</h2>
+                            <p class="text-[11px] text-slate-500">SMI University • Software Engineering Project</p>
+                        </div>
+
+                        <!-- Student / User Profile Card -->
+                        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-3 flex items-center gap-3.5">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-600 to-slate-900 text-white font-display font-extrabold text-lg flex items-center justify-center shrink-0 shadow-md">
+                                SR
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-display text-base font-extrabold text-slate-900">Safi Raza</h3>
+                                <p class="text-xs text-teal-700 font-semibold">Seat No: BSE-24S-069</p>
+                                <p class="text-[11px] text-slate-500 truncate">Dept. of Software Engineering, SMIU</p>
+                            </div>
+                        </div>
+
+                        <!-- Academic Supervision Credits -->
+                        <div class="bg-teal-50/80 border border-teal-200/80 rounded-2xl p-3.5 mb-3 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Project Supervisor</span>
+                                <p class="text-xs font-extrabold text-slate-900 mt-0.5">Miss Iqra Iqbal</p>
+                                <p class="text-[10px] text-slate-600">Sindh Madressatul Islam University, Karachi</p>
+                            </div>
+                            <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center">
+                                <i class="fa-solid fa-award text-sm"></i>
+                            </div>
+                        </div>
+
+                        <!-- Privacy & Local Storage Controls -->
+                        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-3 space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Privacy & Data Controls</h4>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">Local Encrypted Storage</p>
+                                    <p class="text-[10px] text-slate-500">Keep skin images on-device in SQLite</p>
+                                </div>
+                                <input type="checkbox" checked onchange="showToast('Storage preference updated')" class="w-4 h-4 accent-teal-600">
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">Anonymize API Inference</p>
+                                    <p class="text-[10px] text-slate-500">Strip EXIF metadata before FastAPI upload</p>
+                                </div>
+                                <input type="checkbox" checked onchange="showToast('EXIF stripping enabled')" class="w-4 h-4 accent-teal-600">
+                            </div>
+
+                            <button onclick="clearHistoryDemo()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200/80 transition">
+                                <i class="fa-solid fa-trash-can mr-1.5"></i> Wipe Local Scan History
+                            </button>
+                        </div>
+
+                        <!-- System Architecture Card -->
+                        <div class="bg-slate-900 text-slate-200 rounded-3xl p-4 shadow-md space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-teal-400">AI & Backend Stack</h4>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">v1.0 Proposal</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/70">
+                                    <span class="text-slate-400 block text-[10px]">Mobile UI</span>
+                                    <span class="font-bold text-white">Flutter & Dart</span>
+                                </div>
+                                <div class="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/70">
+                                    <span class="text-slate-400 block text-[10px]">Backend API</span>
+                                    <span class="font-bold text-white">Python FastAPI</span>
+                                </div>
+                                <div class="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/70">
+                                    <span class="text-slate-400 block text-[10px]">CNN Model</span>
+                                    <span class="font-bold text-teal-300">EfficientNet / MobileNet</span>
+                                </div>
+                                <div class="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/70">
+                                    <span class="text-slate-400 block text-[10px]">Datasets</span>
+                                    <span class="font-bold text-teal-300">HAM10000 & ISIC</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- CLINICAL CONDITION DETAIL MODAL (LIBRARY POPUP)           -->
+                <!-- ========================================================= -->
+                <div id="conditionDetailModal" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end p-3">
+                    <div class="bg-white w-full rounded-3xl p-5 shadow-2xl max-h-[85%] overflow-y-auto no-scrollbar screen-animate">
+                        <div class="flex items-center justify-between mb-3">
+                            <span id="modalUrgencyBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase">Routine</span>
+                            <button onclick="closeConditionModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+                        <div id="modalVisualBox" class="w-full h-32 rounded-2xl overflow-hidden mb-3 border border-slate-200"></div>
+                        <h3 id="modalTitle" class="font-display text-lg font-extrabold text-slate-900">Condition Name</h3>
+                        <p id="modalCategory" class="text-xs text-teal-700 font-semibold mb-2">Category</p>
+                        <p id="modalDesc" class="text-xs text-slate-600 leading-relaxed mb-3"></p>
+                        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70 mb-4">
+                            <h4 class="text-[11px] font-bold text-slate-800 mb-1.5">Recommended Care & Prevention:</h4>
+                            <ul id="modalTips" class="space-y-1.5 text-[11px] text-slate-600"></ul>
+                        </div>
+                        <button id="modalTestSampleBtn" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold text-xs shadow-md hover:bg-teal-700 transition">
+                            Test This Condition in AI Scanner
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- EXPORTABLE / SHAREABLE CLINICAL SUMMARY MODAL             -->
+                <!-- ========================================================= -->
+                <div id="exportSummaryModal" class="hidden absolute inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div class="bg-white w-full rounded-3xl p-5 shadow-2xl border border-slate-200 screen-animate">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-file-medical text-teal-600"></i>
+                                <span class="font-display text-sm font-extrabold text-slate-900">Dermatologist Handoff Card</span>
+                            </div>
+                            <button onclick="closeExportModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div id="exportCardBody" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-xs space-y-2 mb-4">
+                            <!-- Filled dynamically -->
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="copySummaryToClipboard()" class="py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Copy Text
+                            </button>
+                            <button onclick="closeExportModal(); showToast('Report PDF ready for doctor visit');" class="py-2.5 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> Save Card
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- 5-TAB BOTTOM NAVIGATION BAR                               -->
+                <!-- ========================================================= -->
+                <nav id="bottomNav" class="hidden absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 pt-2 pb-5 flex items-center justify-between z-30">
+                    <button onclick="navigateTo('home')" data-nav="home" class="bottom-nav-btn flex flex-col items-center gap-1 text-teal-600 w-12">
+                        <i class="fa-solid fa-house text-sm"></i>
+                        <span class="text-[10px] font-bold">Home</span>
+                    </button>
+
+                    <button onclick="navigateTo('library')" data-nav="library" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-700 w-12">
+                        <i class="fa-solid fa-book-medical text-sm"></i>
+                        <span class="text-[10px] font-semibold">Library</span>
+                    </button>
+
+                    <!-- Center Elevated AI Scan FAB -->
+                    <button onclick="navigateTo('scan')" class="-mt-7 w-14 h-14 rounded-full bg-gradient-to-tr from-teal-600 to-emerald-500 text-white shadow-lg shadow-teal-600/35 flex items-center justify-center border-4 border-[#F8FAFC] hover:scale-105 active:scale-95 transition">
+                        <i class="fa-solid fa-camera text-lg"></i>
+                    </button>
+
+                    <button onclick="navigateTo('history')" data-nav="history" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-700 w-12">
+                        <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                        <span class="text-[10px] font-semibold">History</span>
+                    </button>
+
+                    <button onclick="navigateTo('profile')" data-nav="profile" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-700 w-12">
+                        <i class="fa-solid fa-user text-sm"></i>
+                        <span class="text-[10px] font-semibold">Profile</span>
+                    </button>
+                </nav>
+
+                <!-- iOS Home Indicator -->
+                <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 bg-slate-900/20 rounded-full z-40 pointer-events-none"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. ONBOARDING CAROUSEL DATA
+        // =========================================================================
+        const onboardingSlides = [
+            {
+                icon: 'fa-hand-sparkles',
+                badge: 'Step 1 of 3 • Computer Vision AI',
+                title: 'Preliminary Skin Screening in Seconds',
+                desc: 'Powered by Deep Learning CNNs trained on dermatological datasets (HAM10000 & ISIC) to identify common skin patterns early.'
+            },
+            {
+                icon: 'fa-camera-retro',
+                badge: 'Step 2 of 3 • Macro Capture Guide',
+                title: 'Clear Lighting, Better AI Accuracy',
+                desc: 'Use bright natural light, keep your camera 10–15 cm away, and center the skin lesion inside the viewfinder frame.'
+            },
+            {
+                icon: 'fa-user-shield',
+                badge: 'Step 3 of 3 • Clinical Privacy',
+                title: 'Private & Dermatologist-Aligned',
+                desc: 'Your scans stay encrypted locally. Receive confidence scores, self-care steps, and clear guidance on when to visit a doctor.'
+            }
+        ];
+        let currentSlideIndex = 0;
+
+        function renderOnboardingSlide() {
+            const slide = onboardingSlides[currentSlideIndex];
+            const container = document.getElementById('slideContent');
+            container.innerHTML = `
+                <div class="w-12 h-12 rounded-2xl bg-teal-400/20 border border-teal-300/30 flex items-center justify-center mb-3.5 text-teal-200 text-xl shadow-inner">
+                    <i class="fa-solid ${slide.icon}"></i>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-300 block mb-1">${slide.badge}</span>
+                <h2 class="font-display text-xl font-extrabold leading-snug text-white mb-2">${slide.title}</h2>
+                <p class="text-xs text-teal-100/85 leading-relaxed">${slide.desc}</p>
+            `;
+
+            // Update dots
+            const dotsEl = document.getElementById('slideDots');
+            dotsEl.innerHTML = onboardingSlides.map((_, idx) => `
+                <span class="${idx === currentSlideIndex ? 'w-6 bg-teal-300' : 'w-1.5 bg-white/30'} h-1.5 rounded-full transition-all"></span>
+            `).join('');
+
+            document.getElementById('prevSlideBtn').disabled = currentSlideIndex === 0;
+            const nextBtn = document.getElementById('nextSlideBtn');
+            if (currentSlideIndex === onboardingSlides.length - 1) {
+                nextBtn.innerHTML = `Ready <i class="fa-solid fa-check ml-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `Next <i class="fa-solid fa-arrow-right ml-1"></i>`;
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < onboardingSlides.length - 1) {
+                currentSlideIndex++;
+                renderOnboardingSlide();
+            } else {
+                document.getElementById('disclaimerCheck').focus();
+                showToast('Please review & accept the disclaimer below');
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                renderOnboardingSlide();
+            }
+        }
+
+        function jumpToSlide(idx) {
+            currentSlideIndex = idx;
+            renderOnboardingSlide();
+        }
+
+        // =========================================================================
+        // 2. CLINICAL SKIN CONDITIONS DATABASE (6 COMPREHENSIVE CASES)
+        // =========================================================================
+        const skinConditions = [
+            {
+                id: 'acne',
+                name: 'Mild Acne Vulgaris',
+                shortName: 'Acne Vulgaris',
+                category: 'Inflammatory Follicular Condition',
+                confidence: 91.4,
+                urgencyLevel: 'routine',
+                urgencyLabel: 'Routine Care',
+                urgencyTitle: 'Dermatologist Advice: Routine Check',
+                urgencyText: 'Usually responds well to gentle non-comedogenic skincare. Consult a dermatologist if nodules become deep, painful, or leave dark scars.',
+                description: 'Acne vulgaris occurs when hair follicles become clogged with excess sebum and dead skin cells, causing whiteheads, blackheads, and localized inflammatory papules.',
+                symptoms: ['Red Papules', 'Sebum Congestion', 'Mild Erythema', 'Follicular Swelling'],
+                careTips: [
+                    'Cleanse gently twice daily using a mild, pH-balanced non-comedogenic face wash.',
+                    'Never squeeze or pop blemishes to avoid bacterial spread and post-inflammatory hyperpigmentation.',
+                    'Apply oil-free hydration and broad-spectrum SPF 50+ sunscreen daily.'
+                ],
+                redFlags: [
+                    'Deep, painful cystic nodules under the skin surface.',
+                    'Rapid spreading accompanied by warmth or pus discharge.',
+                    'Persistent scarring or dark marks unresponsive after 6 weeks.'
+                ],
+                differential: [
+                    { label: 'Acne Vulgaris', prob: 91.4 },
+                    { label: 'Bacterial Folliculitis', prob: 5.8 },
+                    { label: 'Mild Rosacea', prob: 2.8 }
+                ],
+                patternType: 'acne'
+            },
+            {
+                id: 'eczema',
+                name: 'Atopic Eczema (Dermatitis)',
+                shortName: 'Atopic Eczema',
+                category: 'Chronic Skin Barrier Inflammation',
+                confidence: 88.6,
+                urgencyLevel: 'prompt',
+                urgencyLabel: 'Doctor Visit',
+                urgencyTitle: 'Dermatologist Advice: Schedule Visit',
+                urgencyText: 'A dermatologist can prescribe targeted barrier-repair creams to calm flare-ups and prevent secondary skin infection.',
+                description: 'Atopic dermatitis impairs the skin’s protective moisture barrier, leading to dry, intensely itchy, inflamed erythematous patches.',
+                symptoms: ['Dry Flaky Plaques', 'Erythema (Redness)', 'Pruritus (Itching)', 'Xerosis (Dryness)'],
+                careTips: [
+                    'Apply thick, fragrance-free ceramide ointment within 3 minutes after showering.',
+                    'Use lukewarm water instead of hot baths and avoid scented soaps.',
+                    'Wear soft, breathable 100% cotton clothing to minimize friction.'
+                ],
+                redFlags: [
+                    'Yellowish crusting, oozing fluid, or pus (signs of secondary infection).',
+                    'Severe itching disrupting sleep or daily activities.',
+                    'Cracked, bleeding skin patches that fail to improve with emollients.'
+                ],
+                differential: [
+                    { label: 'Atopic Eczema', prob: 88.6 },
+                    { label: 'Allergic Contact Dermatitis', prob: 7.9 },
+                    { label: 'Plaque Psoriasis', prob: 3.5 }
+                ],
+                patternType: 'eczema'
+            },
+            {
+                id: 'fungal',
+                name: 'Tinea Corporis (Ringworm)',
+                shortName: 'Fungal Infection',
+                category: 'Superficial Dermatophyte Infection',
+                confidence: 94.1,
+                urgencyLevel: 'prompt',
+                urgencyLabel: 'Doctor Visit',
+                urgencyTitle: 'Dermatologist Advice: Medical Evaluation',
+                urgencyText: 'Requires proper antifungal therapy. Do NOT apply over-the-counter steroid creams, which can worsen fungal growth (Tinea Incognito).',
+                description: 'Tinea corporis is a contagious superficial fungal infection presenting as an annular (ring-shaped) erythematous plaque with a raised scaly border and central clearing.',
+                symptoms: ['Annular Ring Border', 'Raised Scaly Edge', 'Central Clearing', 'Active Margin'],
+                careTips: [
+                    'Keep the affected skin area clean, cool, and completely dry.',
+                    'Wash clothes, bedsheets, and towels daily in hot water; do not share personal items.',
+                    'Consult a doctor or pharmacist for appropriate topical antifungal guidance.'
+                ],
+                redFlags: [
+                    'Multiple expanding rings spreading rapidly across the body.',
+                    'Involvement of scalp hair follicles or nails.',
+                    'No improvement after 2 weeks of standard hygiene and care.'
+                ],
+                differential: [
+                    { label: 'Tinea Corporis (Fungal)', prob: 94.1 },
+                    { label: 'Nummular Eczema', prob: 3.9 },
+                    { label: 'Granuloma Annulare', prob: 2.0 }
+                ],
+                patternType: 'fungal'
+            },
+            {
+                id: 'psoriasis',
+                name: 'Plaque Psoriasis',
+                shortName: 'Plaque Psoriasis',
+                category: 'Immune-Mediated Keratinocyte Disorder',
+                confidence: 87.3,
+                urgencyLevel: 'prompt',
+                urgencyLabel: 'Doctor Visit',
+                urgencyTitle: 'Dermatologist Advice: Specialist Plan',
+                urgencyText: 'Psoriasis is a chronic autoimmune skin condition best managed with a tailored long-term dermatologist regimen.',
+                description: 'Plaque psoriasis accelerates epidermal cell turnover, resulting in well-demarcated raised salmon-red plaques topped with silvery-white scales.',
+                symptoms: ['Silvery-White Scales', 'Sharp Plaque Border', 'Raised Erythema', 'Dry Fissures'],
+                careTips: [
+                    'Keep plaques softened with rich fragrance-free emollients or petroleum jelly.',
+                    'Avoid picking or scraping scales (Koebner phenomenon can trigger new plaques).',
+                    'Manage stress levels and protect skin from harsh dry weather.'
+                ],
+                redFlags: [
+                    'Joint stiffness, swelling, or pain (screen for psoriatic arthritis).',
+                    'Widespread redness covering large body surface areas.',
+                    'Painful bleeding fissures over elbows, knees, or scalp.'
+                ],
+                differential: [
+                    { label: 'Plaque Psoriasis', prob: 87.3 },
+                    { label: 'Chronic Eczema', prob: 8.6 },
+                    { label: 'Seborrheic Dermatitis', prob: 4.1 }
+                ],
+                patternType: 'psoriasis'
+            },
+            {
+                id: 'lesion',
+                name: 'Atypical Pigmented Lesion',
+                shortName: 'Suspicious Lesion',
+                category: 'Pigmented Nevus / Dermoscopy Alert',
+                confidence: 85.4,
+                urgencyLevel: 'urgent',
+                urgencyLabel: 'High Priority',
+                urgencyTitle: 'Priority Dermatologist Exam Recommended',
+                urgencyText: 'Irregular border asymmetry and multi-tone pigmentation require an in-person dermoscopy evaluation by a certified dermatologist promptly.',
+                description: 'Pigmented skin lesions exhibiting ABCDE warning signs (Asymmetry, Border irregularity, Color variation) require clinical dermoscopy to exclude atypical dysplasia.',
+                symptoms: ['Asymmetric Shape', 'Irregular Border', 'Multi-Tone Pigment', 'Needs Dermoscopy'],
+                careTips: [
+                    'Book an in-person dermatology appointment promptly for dermoscopic imaging.',
+                    'Shield the lesion from direct sunlight using clothing and SPF 50+ sunscreen.',
+                    'Never attempt home removal, acids, or abrasive scrubs on pigmented spots.'
+                ],
+                redFlags: [
+                    'Rapid change in size, shape, elevation, or dark color over weeks.',
+                    'Spontaneous bleeding, itching, crusting, or ulceration.',
+                    'Appearance of a "rogue" dark spot distinct from all other moles.'
+                ],
+                differential: [
+                    { label: 'Atypical Pigmented Lesion', prob: 85.4 },
+                    { label: 'Compound Melanocytic Nevus', prob: 10.9 },
+                    { label: 'Seborrheic Keratosis', prob: 3.7 }
+                ],
+                patternType: 'lesion'
+            },
+            {
+                id: 'healthy',
+                name: 'Normal Healthy Skin Tissue',
+                shortName: 'Healthy Skin',
+                category: 'No Acute Dermatological Anomaly',
+                confidence: 96.2,
+                urgencyLevel: 'routine',
+                urgencyLabel: 'Healthy Baseline',
+                urgencyTitle: 'No Immediate Dermatological Concern',
+                urgencyText: 'Skin texture and pigmentation appear uniform. Continue daily sun protection and routine skin self-checks.',
+                description: 'The analyzed skin patch demonstrates normal epidermal texture, even melanin distribution, and no signs of acute inflammation or fungal scaling.',
+                symptoms: ['Uniform Tone', 'Intact Barrier', 'No Erythema', 'Normal Texture'],
+                careTips: [
+                    'Maintain daily hydration and use a gentle pH-balanced cleanser.',
+                    'Apply broad-spectrum SPF 30–50 sunscreen every morning.',
+                    'Perform monthly self-checks for any new or changing skin spots.'
+                ],
+                redFlags: [
+                    'Any newly emerging persistent rash, bump, or non-healing sore.',
+                    'Unexplained itching or discoloration lasting more than 2 weeks.'
+                ],
+                differential: [
+                    { label: 'Normal Skin Tissue', prob: 96.2 },
+                    { label: 'Mild Xerosis (Dryness)', prob: 2.7 },
+                    { label: 'Solar Lentigo', prob: 1.1 }
+                ],
+                patternType: 'healthy'
+            }
+        ];
+
+        // =========================================================================
+        // 3. APPLICATION STATE
+        // =========================================================================
+        let selectedCondition = skinConditions[0];
+        let customUploadedImageUrl = null;
+        let selectedBodyArea = 'Face / Neck';
+        let selectedDuration = 'Few Days';
+        let selectedSymptoms = ['Itching', 'Redness'];
+        let libraryFilter = 'all';
+        let historyFilter = 'all';
+        let flashActive = false;
+        let gridActive = false;
+
+        let scanHistory = [
+            {
+                id: 1001,
+                date: 'Nov 24, 2026 • 05:20 PM',
+                conditionId: 'fungal',
+                bodyArea: 'Arms / Hands',
+                duration: '2–4 Weeks',
+                symptoms: ['Itching', 'Scaling'],
+                customImage: null
+            },
+            {
+                id: 1002,
+                date: 'Nov 18, 2026 • 11:10 AM',
+                conditionId: 'acne',
+                bodyArea: 'Face / Neck',
+                duration: 'Few Days',
+                symptoms: ['Redness', 'Tenderness'],
+                customImage: null
+            }
+        ];
+
+        // =========================================================================
+        // 4. REALISTIC DERMATOLOGICAL SVG ILLUSTRATION GENERATOR
+        // =========================================================================
+        function generateClinicalSkinSVG(condition, sizeClass = "w-full h-full") {
+            let shapes = "";
+            if (condition.patternType === 'acne') {
+                shapes = `
+                    <circle cx="88" cy="82" r="12" fill="#f43f5e" opacity="0.32"/>
+                    <circle cx="88" cy="82" r="4.5" fill="#be123c" opacity="0.8"/>
+                    <circle cx="152" cy="112" r="15" fill="#f43f5e" opacity="0.28"/>
+                    <circle cx="152" cy="112" r="5.5" fill="#be123c" opacity="0.85"/>
+                    <circle cx="152" cy="112" r="2" fill="#fff1f2" opacity="0.9"/>
+                    <circle cx="112" cy="150" r="10" fill="#fb7185" opacity="0.38"/>
+                    <circle cx="112" cy="150" r="4" fill="#9f1239" opacity="0.75"/>
+                    <circle cx="170" cy="75" r="8" fill="#f43f5e" opacity="0.35"/>
+                `;
+            } else if (condition.patternType === 'eczema') {
+                shapes = `
+                    <ellipse cx="125" cy="115" rx="54" ry="38" fill="#ea580c" opacity="0.24"/>
+                    <ellipse cx="122" cy="114" rx="38" ry="25" fill="#dc2626" opacity="0.22"/>
+                    <path d="M90 105 Q115 92 138 108 T162 115" stroke="#fff7ed" stroke-width="2.2" fill="none" opacity="0.75" stroke-dasharray="4 3"/>
+                    <path d="M96 124 Q125 134 152 118" stroke="#fff7ed" stroke-width="2" fill="none" opacity="0.7" stroke-dasharray="3 3"/>
+                `;
+            } else if (condition.patternType === 'fungal') {
+                shapes = `
+                    <circle cx="125" cy="115" r="46" fill="none" stroke="#dc2626" stroke-width="7.5" opacity="0.48"/>
+                    <circle cx="125" cy="115" r="46" fill="none" stroke="#fff1f2" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>
+                    <circle cx="125" cy="115" r="35" fill="#fca5a5" opacity="0.14"/>
+                `;
+            } else if (condition.patternType === 'psoriasis') {
+                shapes = `
+                    <rect x="78" y="80" width="94" height="68" rx="28" fill="#dc2626" opacity="0.38"/>
+                    <rect x="88" y="90" width="74" height="48" rx="20" fill="#f8fafc" opacity="0.72"/>
+                    <path d="M96 105 L152 101 M94 118 L156 122 M102 129 L146 127" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                `;
+            } else if (condition.patternType === 'lesion') {
+                shapes = `
+                    <path d="M102 88 C130 74, 162 94, 155 124 C148 152, 110 156, 94 134 C80 116, 85 96, 102 88 Z" fill="#451a03" opacity="0.75"/>
+                    <path d="M112 98 C128 92, 144 104, 140 121 C135 136, 114 138, 105 123 Z" fill="#1c0a00" opacity="0.7"/>
+                    <circle cx="132" cy="108" r="6" fill="#78350f" opacity="0.6"/>
+                `;
+            } else {
+                shapes = `
+                    <circle cx="95" cy="95" r="1.5" fill="#c89678" opacity="0.45"/>
+                    <circle cx="145" cy="85" r="1.5" fill="#c89678" opacity="0.45"/>
+                    <circle cx="125" cy="135" r="1.5" fill="#c89678" opacity="0.45"/>
+                    <circle cx="160" cy="145" r="1.5" fill="#c89678" opacity="0.45"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 250 230" class="${sizeClass} object-cover" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="grad-${condition.id}-${Math.random().toString(36).slice(2,6)}" cx="50%" cy="45%" r="68%">
+                            <stop offset="0%" stop-color="#f9dcc8"/>
+                            <stop offset="68%" stop-color="#f1c5a8"/>
+                            <stop offset="100%" stop-color="#dca98a"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="250" height="230" fill="#f1c5a8"/>
+                    <circle cx="125" cy="110" r="115" fill="#f9dcc8" opacity="0.55"/>
+                    ${shapes}
+                </svg>
+            `;
+        }
+
+        // =========================================================================
+        // 5. NAVIGATION & CORE HELPERS
+        // =========================================================================
+        function navigateTo(screenId) {
+            document.querySelectorAll('#screenViewport > section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+
+            const target = document.getElementById(`screen-${screenId}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('screen-animate');
+                void target.offsetWidth;
+                target.classList.add('screen-animate');
+            }
+
+            const bottomNav = document.getElementById('bottomNav');
+            if (screenId === 'onboarding') {
+                bottomNav.classList.add('hidden');
+            } else {
+                bottomNav.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+                if (btn.dataset.nav === screenId) {
+                    btn.classList.remove('text-slate-400');
+                    btn.classList.add('text-teal-600');
+                } else {
+                    btn.classList.remove('text-teal-600');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            document.getElementById('screenViewport').scrollTop = 0;
+
+            if (screenId === 'home') renderHomeDashboard();
+            if (screenId === 'scan') renderScanScreen();
+            if (screenId === 'results') renderResultsScreen();
+            if (screenId === 'library') renderLibraryScreen();
+            if (screenId === 'history') renderHistoryScreen();
+        }
+
+        function showToast(message, isWarning = false) {
+            const toast = document.getElementById('appToast');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            msgEl.textContent = message;
+            iconEl.className = isWarning
+                ? 'fa-solid fa-circle-exclamation text-amber-400'
+                : 'fa-solid fa-circle-check text-teal-400';
+
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        function acceptDisclaimer() {
+            if (!document.getElementById('disclaimerCheck').checked) {
+                showToast('Please tick the medical disclaimer checkbox first.', true);
+                return;
+            }
+            navigateTo('home');
+        }
+
+        // =========================================================================
+        // 6. HOME DASHBOARD RENDERING
+        // =========================================================================
+        function renderHomeDashboard() {
+            document.getElementById('homeTotalScansBadge').textContent = `${scanHistory.length} Saved Scans`;
+
+            const cardsContainer = document.getElementById('homeConditionCards');
+            cardsContainer.innerHTML = skinConditions.map(cond => {
+                const badgeClass = cond.urgencyLevel === 'urgent'
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : cond.urgencyLevel === 'prompt'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-teal-50 text-teal-700 border-teal-200';
+                return `
+                    <div onclick="openConditionModal('${cond.id}')" class="min-w-[138px] bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm cursor-pointer hover:border-teal-500 transition shrink-0">
+                        <div class="w-full h-16 rounded-xl overflow-hidden mb-2 border border-slate-100">
+                            ${generateClinicalSkinSVG(cond)}
+                        </div>
+                        <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold border ${badgeClass} mb-1">${cond.urgencyLabel}</span>
+                        <p class="text-[11px] font-bold text-slate-800 truncate">${cond.shortName}</p>
+                        <p class="text-[10px] text-slate-400 truncate mt-0.5">Tap for details</p>
+                    </div>
+                `;
+            }).join('');
+
+            const recentCard = document.getElementById('homeRecentScanCard');
+            if (scanHistory.length > 0) {
+                const latest = scanHistory[0];
+                const cond = skinConditions.find(c => c.id === latest.conditionId) || skinConditions[0];
+                recentCard.onclick = () => viewHistoryItem(latest.id);
+                recentCard.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shrink-0">
+                        ${latest.customImage ? `<img src="${latest.customImage}" class="w-full h-full object-cover">` : generateClinicalSkinSVG(cond)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold text-slate-900 truncate">${cond.name}</h4>
+                            <span class="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full shrink-0">${cond.confidence}%</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${latest.bodyArea} • ${latest.date}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                `;
+            } else {
+                recentCard.onclick = () => navigateTo('scan');
+                recentCard.innerHTML = `<p class="text-xs text-slate-400 text-center w-full py-2">No scans yet. Tap here to start your first AI skin scan.</p>`;
+            }
+        }
+
+        function quickBodyScan(area) {
+            selectedBodyArea = area;
+            navigateTo('scan');
+            showToast(`Body area set to ${area}`);
+        }
+
+        // =========================================================================
+        // 7. SCAN WIZARD & CAMERA CONTROLS
+        // =========================================================================
+        function renderScanScreen() {
+            document.getElementById('selectedBodyBadge').textContent = selectedBodyArea;
+
+            const preview = document.getElementById('scanPreviewContainer');
+            if (customUploadedImageUrl) {
+                preview.innerHTML = `
+                    <img src="${customUploadedImageUrl}" alt="Uploaded skin lesion" class="w-full h-full object-cover">
+                    <span class="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-lg bg-slate-950/75 text-teal-300 text-[10px] font-semibold border border-white/10">
+                        Custom Gallery Image Ready
+                    </span>
+                `;
+            } else {
+                preview.innerHTML = `
+                    ${generateClinicalSkinSVG(selectedCondition)}
+                    <span class="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-sm text-white text-[10px] font-medium border border-white/10">
+                        Test Sample: ${selectedCondition.shortName}
+                    </span>
+                `;
+            }
+
+            const sampleList = document.getElementById('sampleSelectorList');
+            sampleList.innerHTML = skinConditions.map(cond => {
+                const active = !customUploadedImageUrl && selectedCondition.id === cond.id;
+                return `
+                    <button onclick="chooseSample('${cond.id}')" class="p-1.5 rounded-xl border text-left transition flex flex-col gap-1 ${active ? 'bg-teal-50 border-teal-500 ring-1 ring-teal-500' : 'bg-white border-slate-200 hover:border-teal-300'}">
+                        <div class="w-full h-11 rounded-lg overflow-hidden border border-slate-100">
+                            ${generateClinicalSkinSVG(cond)}
+                        </div>
+                        <p class="text-[10px] font-bold text-slate-800 truncate px-0.5">${cond.shortName}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function chooseSample(id) {
+            customUploadedImageUrl = null;
+            selectedCondition = skinConditions.find(c => c.id === id) || skinConditions[0];
+            renderScanScreen();
+        }
+
+        function handleCustomUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customUploadedImageUrl = e.target.result;
+                selectedCondition = skinConditions[Math.floor(Math.random() * 4)];
+                renderScanScreen();
+                showToast('Custom image uploaded & normalized');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function simulateCameraCapture() {
+            showToast('Macro frame captured at 1080p! Ready for AI.');
+        }
+
+        function toggleCameraFlash() {
+            flashActive = !flashActive;
+            const btn = document.getElementById('flashToggleBtn');
+            btn.classList.toggle('text-amber-300', flashActive);
+            btn.classList.toggle('bg-amber-500/20', flashActive);
+            showToast(flashActive ? 'LED Macro Flash Enabled' : 'Flash Off');
+        }
+
+        function toggleCameraGrid() {
+            gridActive = !gridActive;
+            document.getElementById('cameraGridOverlay').classList.toggle('hidden', !gridActive);
+            const btn = document.getElementById('gridToggleBtn');
+            btn.classList.toggle('text-teal-300', gridActive);
+            showToast(gridActive ? 'Alignment Grid On' : 'Alignment Grid Off');
+        }
+
+        function setDuration(dur) {
+            selectedDuration = dur;
+            document.querySelectorAll('.dur-btn').forEach(btn => {
+                if (btn.textContent.includes(dur.split(' ')[1] || dur)) {
+                    btn.className = 'dur-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-teal-600 text-white transition';
+                } else {
+                    btn.className = 'dur-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+        }
+
+        function toggleSymptom(btn, symptom) {
+            if (selectedSymptoms.includes(symptom)) {
+                selectedSymptoms = selectedSymptoms.filter(s => s !== symptom);
+                btn.className = 'sym-chip px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 transition';
+            } else {
+                selectedSymptoms.push(symptom);
+                btn.className = 'sym-chip px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-teal-50 border border-teal-400 text-teal-800 transition';
+            }
+        }
+
+        function startAIAnalysis() {
+            const overlay = document.getElementById('scanningOverlay');
+            const title = document.getElementById('scanStepTitle');
+            const sub = document.getElementById('scanStepSub');
+            const bar = document.getElementById('scanProgressBar');
+            const btn = document.getElementById('analyzeBtn');
+
+            overlay.classList.remove('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            title.textContent = 'Stage 1/3: Preprocessing Image...';
+            sub.textContent = 'Resizing 224×224 & removing lighting artifacts';
+            bar.style.width = '32%';
+
+            setTimeout(() => {
+                title.textContent = 'Stage 2/3: CNN Feature Extraction...';
+                sub.textContent = 'EfficientNet-B0 analyzing texture, border & erythema';
+                bar.style.width = '74%';
+            }, 850);
+
+            setTimeout(() => {
+                title.textContent = 'Stage 3/3: Clinical Triage Synthesis...';
+                sub.textContent = 'Computing softmax probabilities & care guidelines';
+                bar.style.width = '100%';
+            }, 1700);
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+                bar.style.width = '15%';
+                navigateTo('results');
+            }, 2450);
+        }
+
+        // =========================================================================
+        // 8. CLINICAL REPORT & EXPORT MODAL
+        // =========================================================================
+        function renderResultsScreen() {
+            const cond = selectedCondition;
+
+            document.getElementById('resultThumb').innerHTML = customUploadedImageUrl
+                ? `<img src="${customUploadedImageUrl}" class="w-full h-full object-cover">`
+                : generateClinicalSkinSVG(cond);
+
+            document.getElementById('resultConditionName').textContent = cond.name;
+            document.getElementById('resultCategory').textContent = cond.category;
+            document.getElementById('resultContextTag').textContent = `• ${selectedBodyArea} (${selectedDuration})`;
+            document.getElementById('resultConfidenceText').textContent = `${cond.confidence}%`;
+            document.getElementById('resultConfidenceBar').style.width = `${cond.confidence}%`;
+            document.getElementById('resultSymptomsSummary').textContent = selectedSymptoms.length
+                ? `Logged: ${selectedSymptoms.join(', ')}`
+                : 'No extra symptoms logged';
+
+            // Urgency Banner Styling
+            const banner = document.getElementById('urgencyBanner');
+            const iconBox = document.getElementById('urgencyIconBox');
+            const titleEl = document.getElementById('urgencyTitle');
+            const textEl = document.getElementById('urgencyText');
+
+            if (cond.urgencyLevel === 'urgent') {
+                banner.className = 'rounded-2xl p-3.5 mb-3 border bg-rose-50 border-rose-200 flex items-start gap-3';
+                iconBox.className = 'w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5';
+                titleEl.className = 'text-xs font-bold text-rose-950';
+                textEl.className = 'text-[11px] leading-relaxed mt-0.5 text-rose-900';
+            } else if (cond.urgencyLevel === 'prompt') {
+                banner.className = 'rounded-2xl p-3.5 mb-3 border bg-amber-50 border-amber-200 flex items-start gap-3';
+                iconBox.className = 'w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5';
+                titleEl.className = 'text-xs font-bold text-amber-950';
+                textEl.className = 'text-[11px] leading-relaxed mt-0.5 text-amber-900';
+            } else {
+                banner.className = 'rounded-2xl p-3.5 mb-3 border bg-teal-50 border-teal-200 flex items-start gap-3';
+                iconBox.className = 'w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5';
+                titleEl.className = 'text-xs font-bold text-teal-950';
+                textEl.className = 'text-[11px] leading-relaxed mt-0.5 text-teal-900';
+            }
+            titleEl.textContent = cond.urgencyTitle;
+            textEl.textContent = cond.urgencyText;
+
+            // Differential Probabilities
+            document.getElementById('resultDifferentialList').innerHTML = cond.differential.map((d, i) => `
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="${i === 0 ? 'font-bold text-slate-900' : 'font-medium text-slate-600'}">${d.label}</span>
+                        <span class="font-bold ${i === 0 ? 'text-teal-700' : 'text-slate-500'}">${d.prob}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${i === 0 ? 'bg-teal-600' : 'bg-slate-400'}" style="width: ${d.prob}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Tab 1: Overview
+            document.getElementById('resultDescription').textContent = cond.description;
+            document.getElementById('resultSymptoms').innerHTML = cond.symptoms.map(s => `
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-semibold border border-slate-200/80">${s}</span>
+            `).join('');
+
+            // Tab 2: Basic Care
+            document.getElementById('resultCareList').innerHTML = cond.careTips.map(tip => `
+                <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <i class="fa-solid fa-circle-check text-teal-600 mt-0.5 shrink-0"></i>
+                    <span class="leading-relaxed">${tip}</span>
+                </li>
+            `).join('');
+
+            // Tab 3: Red Flags
+            document.getElementById('resultRedFlagsList').innerHTML = cond.redFlags.map(flag => `
+                <li class="flex items-start gap-2.5 bg-rose-50/70 p-2.5 rounded-xl border border-rose-100">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5 shrink-0"></i>
+                    <span class="leading-relaxed text-rose-950">${flag}</span>
+                </li>
+            `).join('');
+
+            switchResultTab('overview');
+        }
+
+        function switchResultTab(tabName) {
+            ['overview', 'care', 'redflags'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                if (t === tabName) {
+                    btn.className = 'result-tab py-2 rounded-xl text-[11px] font-bold bg-white text-teal-700 shadow-sm transition';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'result-tab py-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function openExportModal() {
+            const cond = selectedCondition;
+            const body = document.getElementById('exportCardBody');
+            body.innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-400">Patient ID:</span><span class="font-bold text-slate-800">Safi Raza (BSE-24S-069)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">AI Prediction:</span><span class="font-bold text-teal-700">${cond.name} (${cond.confidence}%)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Affected Site:</span><span class="font-semibold text-slate-800">${selectedBodyArea} • ${selectedDuration}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Reported Symptoms:</span><span class="font-semibold text-slate-800">${selectedSymptoms.join(', ') || 'None'}</span></div>
+                <div class="pt-2 border-t border-slate-200 text-[11px] text-slate-600">
+                    <strong>Triage Note:</strong> ${cond.urgencyTitle}
+                </div>
+            `;
+            document.getElementById('exportSummaryModal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportSummaryModal').classList.add('hidden');
+        }
+
+        function copySummaryToClipboard() {
+            const cond = selectedCondition;
+            const text = `AI Skin Screening Summary\nCondition: ${cond.name} (${cond.confidence}% confidence)\nBody Area: ${selectedBodyArea} (${selectedDuration})\nSymptoms: ${selectedSymptoms.join(', ') || 'None'}\nGuidance: ${cond.urgencyTitle}\nDisclaimer: Preliminary AI awareness only.`;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            closeExportModal();
+            showToast('Clinical summary copied to clipboard!');
+        }
+
+        // =========================================================================
+        // 9. SKIN CONDITION ENCYCLOPEDIA (LIBRARY TAB)
+        // =========================================================================
+        function setLibraryFilter(filter, btnEl) {
+            libraryFilter = filter;
+            document.querySelectorAll('.lib-filter-btn').forEach(b => {
+                b.className = 'lib-filter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold shrink-0';
+            });
+            btnEl.className = 'lib-filter-btn px-3 py-1.5 rounded-xl bg-teal-600 text-white text-[11px] font-semibold shrink-0';
+            renderLibraryScreen();
+        }
+
+        function filterLibrary() {
+            renderLibraryScreen();
+        }
+
+        function renderLibraryScreen() {
+            const query = (document.getElementById('librarySearchInput').value || '').toLowerCase();
+            const filtered = skinConditions.filter(c => {
+                const matchesSearch = c.name.toLowerCase().includes(query) || c.category.toLowerCase().includes(query) || c.description.toLowerCase().includes(query);
+                const matchesFilter = libraryFilter === 'all' || c.urgencyLevel === libraryFilter;
+                return matchesSearch && matchesFilter;
+            });
+
+            const container = document.getElementById('libraryCardsContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200">No skin conditions match your filter.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(cond => {
+                const badgeStyle = cond.urgencyLevel === 'urgent'
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : cond.urgencyLevel === 'prompt'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-teal-50 text-teal-700 border-teal-200';
+                return `
+                    <div onclick="openConditionModal('${cond.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3 cursor-pointer hover:border-teal-500 transition">
+                        <div class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 shrink-0">
+                            ${generateClinicalSkinSVG(cond)}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-0.5">
+                                <h4 class="text-xs font-bold text-slate-900 truncate">${cond.name}</h4>
+                                <span class="px-2 py-0.5 rounded-md text-[9px] font-bold border ${badgeStyle} shrink-0">${cond.urgencyLabel}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 line-clamp-2 leading-snug">${cond.description}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openConditionModal(id) {
+            const cond = skinConditions.find(c => c.id === id) || skinConditions[0];
+            document.getElementById('modalTitle').textContent = cond.name;
+            document.getElementById('modalCategory').textContent = cond.category;
+            document.getElementById('modalDesc').textContent = cond.description;
+            document.getElementById('modalVisualBox').innerHTML = generateClinicalSkinSVG(cond);
+
+            const badge = document.getElementById('modalUrgencyBadge');
+            badge.textContent = cond.urgencyLabel;
+            badge.className = cond.urgencyLevel === 'urgent'
+                ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-800'
+                : cond.urgencyLevel === 'prompt'
+                    ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800'
+                    : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-teal-100 text-teal-800';
+
+            document.getElementById('modalTips').innerHTML = cond.careTips.map(t => `
+                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-teal-600 mt-0.5"></i><span>${t}</span></li>
+            `).join('');
+
+            document.getElementById('modalTestSampleBtn').onclick = () => {
+                closeConditionModal();
+                customUploadedImageUrl = null;
+                selectedCondition = cond;
+                navigateTo('scan');
+            };
+
+            document.getElementById('conditionDetailModal').classList.remove('hidden');
+        }
+
+        function closeConditionModal() {
+            document.getElementById('conditionDetailModal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 10. SCAN HISTORY & ANALYTICS
+        // =========================================================================
+        function saveCurrentToHistory(redirect = false) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) +
+                ' • ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            scanHistory.unshift({
+                id: Date.now(),
+                date: dateStr,
+                conditionId: selectedCondition.id,
+                bodyArea: selectedBodyArea,
+                duration: selectedDuration,
+                symptoms: [...selectedSymptoms],
+                customImage: customUploadedImageUrl
+            });
+
+            showToast('Screening report saved to history!');
+            if (redirect) navigateTo('history');
+        }
+
+        function setHistoryFilter(filter, btnEl) {
+            historyFilter = filter;
+            document.querySelectorAll('.hist-filter-btn').forEach(b => {
+                b.className = 'hist-filter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold';
+            });
+            btnEl.className = 'hist-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-semibold';
+            renderHistoryScreen();
+        }
+
+        function renderHistoryScreen() {
+            // Compute analytics
+            document.getElementById('historyCountLabel').textContent = `${scanHistory.length} Records`;
+            document.getElementById('statTotalScans').textContent = scanHistory.length;
+
+            if (scanHistory.length > 0) {
+                const avg = scanHistory.reduce((acc, item) => {
+                    const c = skinConditions.find(x => x.id === item.conditionId);
+                    return acc + (c ? c.confidence : 90);
+                }, 0) / scanHistory.length;
+                document.getElementById('statAvgConf').textContent = `${avg.toFixed(1)}%`;
+
+                const followUps = scanHistory.filter(item => {
+                    const c = skinConditions.find(x => x.id === item.conditionId);
+                    return c && (c.urgencyLevel === 'prompt' || c.urgencyLevel === 'urgent');
+                }).length;
+                document.getElementById('statFollowUps').textContent = followUps;
+            } else {
+                document.getElementById('statAvgConf').textContent = '—';
+                document.getElementById('statFollowUps').textContent = '0';
+            }
+
+            const filtered = scanHistory.filter(item => {
+                if (historyFilter === 'all') return true;
+                const c = skinConditions.find(x => x.id === item.conditionId);
+                return c && (c.urgencyLevel === 'prompt' || c.urgencyLevel === 'urgent');
+            });
+
+            const container = document.getElementById('historyListContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-200/80">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">No Matching Scans</p>
+                        <p class="text-xs text-slate-400 mt-1 mb-4">Run a skin image analysis to log your results here.</p>
+                        <button onclick="navigateTo('scan')" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold">Start New Scan</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const cond = skinConditions.find(c => c.id === item.conditionId) || skinConditions[0];
+                return `
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3 hover:border-teal-400 transition">
+                        <div onclick="viewHistoryItem(${item.id})" class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 shrink-0 cursor-pointer">
+                            ${item.customImage ? `<img src="${item.customImage}" class="w-full h-full object-cover">` : generateClinicalSkinSVG(cond)}
+                        </div>
+                        <div onclick="viewHistoryItem(${item.id})" class="flex-1 min-w-0 cursor-pointer">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-xs font-bold text-slate-900 truncate">${cond.name}</h4>
+                                <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold shrink-0">${cond.confidence}%</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 truncate mt-0.5">${item.bodyArea} • ${item.duration}</p>
+                            <p class="text-[10px] text-slate-400 mt-1"><i class="fa-regular fa-clock mr-1"></i>${item.date}</p>
+                        </div>
+                        <button onclick="deleteHistoryItem(${item.id})" class="w-7 h-7 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition" title="Delete record">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function viewHistoryItem(id) {
+            const rec = scanHistory.find(h => h.id === id);
+            if (!rec) return;
+            selectedCondition = skinConditions.find(c => c.id === rec.conditionId) || skinConditions[0];
+            customUploadedImageUrl = rec.customImage;
+            selectedBodyArea = rec.bodyArea || 'Face / Neck';
+            selectedDuration = rec.duration || 'Few Days';
+            selectedSymptoms = rec.symptoms || [];
+            navigateTo('results');
+        }
+
+        function deleteHistoryItem(id) {
+            scanHistory = scanHistory.filter(h => h.id !== id);
+            renderHistoryScreen();
+            showToast('Scan record deleted');
+        }
+
+        function clearHistoryDemo() {
+            scanHistory = [];
+            renderHistoryScreen();
+            renderHomeDashboard();
+            showToast('All local scan history cleared');
+        }
+
+        // =========================================================================
+        // 11. INITIALIZE PROTOTYPE ON LOAD
+        // =========================================================================
+        window.onload = function() {
+            renderOnboardingSlide();
+            renderHomeDashboard();
+            renderScanScreen();
+            renderLibraryScreen();
+        };
+    </script>
+</body>
+</html>

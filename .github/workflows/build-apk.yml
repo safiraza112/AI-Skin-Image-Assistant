@@ -1,0 +1,183 @@
+# Free cloud pipeline (GitHub Actions):
+#   1) downloads a small free sample dataset and trains the MobileNetV2 model (CPU)
+#   2) builds the Android APK with the model bundled inside (on-device AI, offline)
+#   3) publishes the APK on the repo's Releases page so anyone can download it
+#
+# Runs on every push to main, or manually: Actions tab -> "Train model & build APK" -> Run workflow.
+# The trained model is cached, so later runs skip training unless ml_training/ changes.
+# If you commit your own frontend/assets/models/skin_model.tflite (+ labels.json), that one is used.
+
+name: Train model & build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+env:
+  SAMPLES_PER_CLASS: 300   # sample-size training (increase for better accuracy, slower)
+
+jobs:
+  model:
+    name: Train sample model
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a committed model
+        id: committed
+        run: |
+          if [ -f frontend/assets/models/skin_model.tflite ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore previously trained model
+        id: cache
+        if: steps.committed.outputs.found == 'false'
+        uses: actions/cache@v4
+        with:
+          path: trained_model
+          key: skin-model-v1-${{ env.SAMPLES_PER_CLASS }}-${{ hashFiles('ml_training/**') }}
+
+      - uses: actions/setup-python@v5
+        if: steps.committed.outputs.found == 'false' && steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: '3.11'
+
+      - name: Install training packages
+        if: steps.committed.outputs.found == 'false' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install "tensorflow-cpu==2.19.0" "datasets>=2.19" pillow
+
+      - name: Download free sample dataset (DermNet + Healthy Skin)
+        if: steps.committed.outputs.found == 'false' && steps.cache.outputs.cache-hit != 'true'
+        run: python ml_training/prepare_dataset.py --out_dir dataset --max_per_class "$SAMPLES_PER_CLASS"
+
+      - name: Train MobileNetV2 and export TFLite
+        if: steps.committed.outputs.found == 'false' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python ml_training/train_mobilenetv2.py --data_dir dataset --output_dir trained_model \
+            --epochs 6 --fine_tune_epochs 2 --batch_size 32
+          ls -la trained_model
+
+      - name: Use committed model
+        if: steps.committed.outputs.found == 'true'
+        run: |
+          mkdir -p trained_model
+          cp frontend/assets/models/skin_model.tflite trained_model/
+          if [ -f frontend/assets/models/labels.json ]; then cp frontend/assets/models/labels.json trained_model/; fi
+
+      - name: Upload phone model
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-model
+          path: trained_model/
+          retention-days: 30
+
+  apk:
+    name: Build Android APK
+    needs: model
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download phone model
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: phone-model
+          path: model_artifact
+
+      - name: Bundle model into the app
+        run: |
+          mkdir -p frontend/assets/models
+          if [ -f model_artifact/skin_model.tflite ]; then
+            cp model_artifact/skin_model.tflite frontend/assets/models/
+            if [ -f model_artifact/labels.json ]; then cp model_artifact/labels.json frontend/assets/models/; fi
+            echo "MODEL_STATUS=On-device AI model included (works offline)" >> "$GITHUB_ENV"
+          else
+            echo "MODEL_STATUS=WARNING: no model included (app will need the FastAPI server)" >> "$GITHUB_ENV"
+          fi
+          if [ -f model_artifact/model_info.json ]; then cat model_artifact/model_info.json; fi
+          ls -la frontend/assets/models
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Android platform files
+        working-directory: frontend
+        run: |
+          flutter --version
+          flutter create --project-name skin_assistant --org com.smiu --platforms android .
+          # TensorFlow Lite needs Android 8.0+ (API 26)
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 26/' android/app/build.gradle.kts
+            grep -n "minSdk" android/app/build.gradle.kts || true
+          fi
+          if [ -f android/app/build.gradle ]; then
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 26/; s/minSdk = flutter.minSdkVersion/minSdk = 26/' android/app/build.gradle
+            grep -n "minSdk" android/app/build.gradle || true
+          fi
+
+      - name: Use a fixed signing key (so new APKs install over old ones)
+        run: |
+          mkdir -p ~/.android
+          cp .github/ci/debug.keystore ~/.android/debug.keystore
+
+      - name: Get packages
+        working-directory: frontend
+        run: flutter pub get
+
+      - name: Unit tests
+        working-directory: frontend
+        continue-on-error: true
+        run: flutter test
+
+      - name: Build release APK
+        working-directory: frontend
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: cp frontend/build/app/outputs/flutter-apk/app-release.apk SkinAssistant.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkinAssistant-apk
+          path: SkinAssistant.apk
+
+      - name: Publish on Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: AI Skin Assistant - build ${{ github.run_number }}
+          make_latest: true
+          files: SkinAssistant.apk
+          body: |
+            **AI Skin Image Assistant** (SMI University - Safi Raza, BSE-24S-069)
+
+            - ${{ env.MODEL_STATUS }}
+            - Android 8.0+ - open this page on your phone, tap **SkinAssistant.apk**, then Install.
+            - Model trained on a small free sample (${{ env.SAMPLES_PER_CLASS }} images/class) - demo accuracy only.
+
+            Preliminary educational screening only. Not a medical diagnosis.
