@@ -1,7 +1,7 @@
 # AI Skin Image Assistant
 
-**SMI University — Dept. of Software Engineering — Final Year Project**
-Developer: **Safi Raza (BSE-24S-069)** • Supervisor: **Miss Iqra Iqbal**
+**SMI University — Dept. of Software Engineering — Project**
+Developer: **Safi Raza (BSE-24S-069)** 
 
 A Flutter mobile app that captures/uploads a skin photo and analyzes it with a **MobileNetV2** CNN
 **running on the phone itself (TensorFlow Lite)** — free, offline, no server or hosting needed.
