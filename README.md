@@ -1,228 +1,133 @@
 # AI Skin Image Assistant
 
-**SMI University — Dept. of Software Engineering — Project**
-Developer: **Safi Raza (BSE-24S-069)** 
+A mobile app that looks at a photo of your skin and gives **preliminary guidance** about common skin conditions. It shows the most likely condition, a confidence score, basic care tips, and tells you when to see a doctor.
 
-A Flutter mobile app that captures/uploads a skin photo and analyzes it with a **MobileNetV2** CNN
-**running on the phone itself (TensorFlow Lite)** — free, offline, no server or hosting needed.
-It shows a triage report (confidence, urgency, top‑3 differential, care tips, red flags).
-Scan history is stored locally in **SQLite**. The Python **FastAPI** backend is kept as an optional
-server mode (and automatic fallback when the phone model is missing).
-
-> ⚠️ Preliminary educational screening only — not a medical diagnosis.
+>  This is a university project for learning and awareness only. It is **not** a medical diagnosis. Always consult a qualified dermatologist.
 
 ---
 
-## ⚡ Easiest way: let GitHub train the model and build the APK (free, nothing to install except Git)
+## Team Members
 
-This repo has a GitHub Actions workflow (`.github/workflows/build-apk.yml`) that, on every push:
-1. downloads a small free sample dataset (DermNet + Healthy Skin from Hugging Face),
-2. trains the MobileNetV2 model and converts it to TensorFlow Lite,
-3. builds the Android APK with the model inside (AI runs on the phone, offline),
-4. publishes `SkinAssistant.apk` on the **Releases** page.
-
-Steps :
-1. Make the GitHub repo **Public** (Actions minutes are unlimited/free for public repos).
-2. Push the project (see §4 below).
-3. Open the repo → **Actions** tab → wait for "Train model & build APK" to turn green
-   (first run ≈ 40–70 min because of training; later runs ≈ 10 min, the model is cached).
-4. On any Android 8.0+ phone open:
-   `https://github.com/safiraza112/AI-Skin-Image-Assistant/releases/latest/download/SkinAssistant.apk`
-   → download → Install (allow "Install unknown apps").
-
-Share that link with anyone — it always points to the newest APK.
-
-To train a better model later (more images, Colab GPU), put your own `skin_model.tflite` + `labels.json`
-in `frontend/assets/models/` and push — the workflow then uses yours and skips training.
+| Name | Seat No. | Role |
+|------|----------|------|
+| Safi Raza | BSE-24S-069 | Flutter app, login/signup, AI model, backend, database, GitHub setup |
+| Jangiyan | BSE-24S-062 | Testing, reviewing and updating the README, documentation |
 
 ---
 
-## Project structure
+## What the app can do
 
-```
-AI-Skin-Image-Assistant/
-├── backend/                      # Python FastAPI server
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py               # API routes (/health, /predict, /conditions, /model-info)
-│   │   ├── model_handler.py      # image validation, model loading, class_indices mapping, fallback
-│   │   └── guidance_db.py        # clinical guidance text for the 6 classes
-│   ├── models/                   # put skin_cnn_model.h5 + class_indices.json + model_info.json here
-│   ├── tests/test_api.py         # pytest API tests
-│   ├── requirements.txt          # full install (with TensorFlow)
-│   ├── requirements-lite.txt     # no TensorFlow (demo/heuristic mode only)
-│   ├── requirements-dev.txt      # pytest + httpx
-│   └── Procfile                  # for Render/Heroku-style hosting
-├── .github/workflows/build-apk.yml   # free cloud training + APK build + release
-├── ml_training/
-│   ├── prepare_dataset.py        # downloads + organises the free 6-class dataset (Colab)
-│   ├── train_mobilenetv2.py      # Colab training script (exports .tflite + labels.json + .h5)
-│   └── convert_to_tflite.py      # .h5 -> skin_model.tflite (phone model)
-├── frontend/                     # Flutter app
-│   ├── pubspec.yaml
-│   ├── analysis_options.yaml
-│   ├── assets/models/            # put skin_model.tflite + labels.json here
-│   ├── android/app/src/main/AndroidManifest.xml   # INTERNET + cleartext http
-│   ├── android/app/proguard-rules.pro             # keeps TFLite classes in release APK
-│   ├── lib/
-│   │   ├── main.dart
-│   │   ├── theme/app_theme.dart
-│   │   ├── data/conditions_data.dart
-│   │   ├── models/prediction_result.dart, scan_record.dart
-│   │   ├── services/api_service.dart, database_service.dart, image_service.dart, settings_service.dart
-│   │   ├── state/app_state.dart
-│   │   ├── widgets/common.dart, skin_pattern.dart, condition_detail_sheet.dart, export_summary_dialog.dart
-│   │   └── screens/onboarding, main_shell, home, scan, results, library, history, profile
-│   └── test/widget_test.dart
-└── docs/
-    ├── COLAB_TRAINING.md         # step-by-step Colab cells
-    └── ui_prototype.html         # approved 7-screen UI prototype
-```
+- Sign up and log in (each user has their own scan history)
+- Take a photo with the camera or upload one from the gallery
+- Predict the skin condition with a confidence score
+- Show care tips and when to visit a doctor
+- Skin Encyclopedia with 6 conditions
+- Scan History saved on the phone
+- Works **offline** (the AI model runs on the phone)
+
+**Conditions supported:** Acne, Eczema, Fungal infection (Ringworm), Psoriasis, Suspicious skin lesion, Healthy skin.
 
 ---
 
-## Requirements
+## Technologies Used
 
-| Tool | Version |
-|------|---------|
-| Python | **3.11 or 3.12** (TensorFlow 2.19 + numpy 1.26 do not support 3.13) |
-| Flutter | **3.24 or newer** (`flutter --version`) |
-| Android Studio | with an Android emulator, or a real Android phone with USB debugging |
-
----
-
-## 1) Train the model (Google Colab)
-
-Follow **[docs/COLAB_TRAINING.md](docs/COLAB_TRAINING.md)**. At the end copy
-`skin_model.tflite` + `labels.json` into **`frontend/assets/models/`** (phone model, required) and
-optionally `skin_cnn_model.h5`, `class_indices.json`, `model_info.json` into `backend/models/`.
-
-> You can run the whole app **before** training — the backend then uses `heuristic_fallback`
-> demo mode and the report shows a yellow "Demo mode" note.
+| Part | Technology |
+|------|-----------|
+| Mobile app | Flutter, Dart |
+| AI model | MobileNetV2 (transfer learning), TensorFlow Lite |
+| Backend (optional) | Python, FastAPI |
+| Database | SQLite |
+| Dataset | DermNet and Healthy Skin (Hugging Face) |
+| Tools | VS Code, Google Colab, Git, GitHub Actions |
 
 ---
 
-## 2) Run the FastAPI backend (Windows PowerShell)
+---
 
-```powershell
-cd backend
-py -3.11 -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt            # or: pip install -r requirements-lite.txt  (no TensorFlow)
-pip install -r requirements-dev.txt
-python -m pytest -q                        # should print: 8 passed
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
+## Download the App (Android)
 
-macOS / Linux: `python3.11 -m venv venv && source venv/bin/activate` instead.
+The APK is built automatically by GitHub Actions.
 
-Check in your browser:
-- http://127.0.0.1:8000/health → `"status": "online"` and `inference_mode`
-- http://127.0.0.1:8000/docs → try **POST /predict** with an image
-
-If PowerShell blocks `Activate.ps1`: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+1. Open the **Actions** tab of this repo.
+2. Click the latest green run, scroll to **Artifacts**, and download **SkinAssistant-apk**.
+3. Extract the zip and copy `SkinAssistant.apk` to an Android phone (Android 8.0 or newer).
+4. Tap it and install (allow "Install unknown apps" if asked).
 
 ---
 
-## 3) Run the Flutter app
+## Run the Project on Your Computer
 
-```powershell
+### 1. Flutter app
+
+```bash
 cd frontend
-flutter create --project-name skin_assistant --org com.smiu --platforms android,ios .
-# TensorFlow Lite needs Android 8.0+ (API 26):
-(Get-Content android\app\build.gradle.kts) -replace 'minSdk = flutter.minSdkVersion', 'minSdk = 26' | Set-Content android\app\build.gradle.kts
+flutter create --project-name skin_assistant --org com.smiu --platforms android .
 flutter pub get
-flutter analyze
-flutter test
 flutter run
 ```
 
-`flutter create .` only **adds** the missing platform files (android/ios Gradle, icons, MainActivity).
-It does **not** overwrite our `lib/`, `pubspec.yaml`, `test/` or `AndroidManifest.xml`.
-
-### Backend URL (Profile tab → Backend API URL)
-
-| Where the app runs | URL |
-|---|---|
-| Android **emulator** | `http://10.0.2.2:8000` (default) |
-| **Real phone** (same Wi‑Fi as PC) | `http://<PC-Wi-Fi-IP>:8000` — find IP with `ipconfig` (IPv4 Address) |
-| Deployed server | `https://your-app.onrender.com` |
-
-Tap **Test Connection** → green "Connected" message.
-Real phone not connecting? Allow port 8000 in Windows Firewall:
+On Windows PowerShell, also set the minimum Android version once (needed for TensorFlow Lite):
 
 ```powershell
-netsh advfirewall firewall add rule name="FastAPI 8000" dir=in action=allow protocol=TCP localport=8000
+(Get-Content android\app\build.gradle.kts) -replace 'minSdk = flutter.minSdkVersion', 'minSdk = 26' | Set-Content android\app\build.gradle.kts
 ```
 
-### iOS (only on a Mac)
+The AI model files `skin_model.tflite` and `labels.json` must be inside `frontend/assets/models/`. Download them from the **phone-model** artifact in GitHub Actions.
 
-Add to `frontend/ios/Runner/Info.plist` inside `<dict>`:
+### 2. Backend (optional)
 
-```xml
-<key>NSCameraUsageDescription</key>
-<string>Camera is used to capture skin photos for AI screening.</string>
-<key>NSPhotoLibraryUsageDescription</key>
-<string>Photo library is used to upload skin photos for AI screening.</string>
-<key>NSAppTransportSecurity</key>
-<dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+The app already works without a server. The FastAPI backend is only a backup.
+
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Then open http://127.0.0.1:8000/docs to test it.
+
+---
+
+## Project Structure
+
+```
+AI-Skin-Image-Assistant/
+├── frontend/      Flutter app (screens, login, database, AI on phone)
+├── backend/       FastAPI server (optional)
+├── ml_training/   Scripts to prepare the dataset and train the model
+├── docs/          Colab training guide and UI prototype
+└── .github/       GitHub Actions: train model and build the APK
 ```
 
 ---
 
-## 3b) Build the APK for any Android phone
+## How the Model Was Trained
 
-```powershell
-cd frontend
-flutter build apk --release
-```
-APK: `frontend\build\app\outputs\flutter-apk\app-release.apk` — share it to any Android 8.0+ phone
-(WhatsApp, Drive, USB) and install. With `skin_model.tflite` bundled, the AI works **offline** with no server.
+1. Images were collected from the DermNet and Healthy Skin datasets.
+2. Images were resized and augmented (rotation, flip, brightness).
+3. A MobileNetV2 model was trained using transfer learning.
+4. The model was converted to TensorFlow Lite so it can run on the phone.
 
-> iPhone: APK files only run on Android. An iPhone build needs a Mac with Xcode
-> (and a paid Apple Developer account to share the app with others).
-
-## 4) Push to GitHub
-
-```powershell
-cd AI-Skin-Image-Assistant          # project root (where README.md is)
-git init
-git add .
-git commit -m "AI Skin Image Assistant: FastAPI backend, MobileNetV2 training, Flutter app"
-git branch -M main
-git remote add origin https://github.com/safiraza112/AI-Skin-Image-Assistant.git
-git pull origin main --allow-unrelated-histories   # only if the GitHub repo already has files
-git push -u origin main
-```
-
-If `git remote add` says "remote origin already exists": `git remote set-url origin https://github.com/safiraza112/AI-Skin-Image-Assistant.git`
+Training steps are in `docs/COLAB_TRAINING.md`.
 
 ---
 
-## Troubleshooting
+## Limitations
 
-| Problem | Fix |
-|---|---|
-| App says "Cannot reach the AI server" | Backend running with `--host 0.0.0.0`? Correct URL in Profile? Same Wi‑Fi? Firewall rule? |
-| `400 The uploaded file is not a valid or supported image` | Corrupted / non-image file (HEIC not supported) — use JPG/PNG. This is the expected clean error. |
-| `/health` shows `heuristic_fallback` | Model files missing in `backend/models/`, or TensorFlow not installed — see `fallback_reason`. |
-| `Model has N outputs but class_indices.json lists M` | Copy the `class_indices.json` from the **same** training run as the `.h5`. |
-| TensorFlow install fails | Use Python 3.11/3.12; match the TF version used in Colab. |
-| Gradle warning about NDK version | In `frontend/android/app/build.gradle.kts` set `ndkVersion = "27.0.12077973"` inside `android { }`. |
-| Camera does nothing on emulator | Emulator camera may be disabled — use **Gallery Upload** or the **Demo Samples**. |
+- Only 6 conditions are supported.
+- Accuracy depends on photo quality, lighting and skin tone variety in the dataset.
+- It cannot replace a doctor.
+
+## Future Work
+
+- More skin conditions and a larger dataset
+- Better results for different skin tones
+- Urdu language support
 
 ---
 
-## API reference
+## Disclaimer
 
-`POST /predict` (multipart/form-data)
-
-| Field | Type | Example |
-|---|---|---|
-| `file` | image (JPG/PNG/WebP/BMP, ≤10 MB) | skin.jpg |
-| `body_area` | text | `Face / Neck` |
-| `duration` | text | `2–4 Weeks` |
-| `symptoms` | comma-separated text | `Itching, Redness` |
-
-Errors: `400` invalid/corrupted/empty/tiny image or missing file • `413` larger than 10 MB.
+This app gives general information only. It does not diagnose or treat any disease. If you are worried about your skin, please visit a dermatologist.
