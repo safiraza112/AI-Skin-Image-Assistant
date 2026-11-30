@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/scan_record.dart';
 import 'image_service.dart';
+import 'settings_service.dart';
 
 /// Local SQLite persistence for scan history (sqflite).
 class DatabaseService {
@@ -29,8 +30,15 @@ class DatabaseService {
     final dir = await getDatabasesPath();
     return openDatabase(
       p.join(dir, _dbName),
-      version: 1,
+      version: 2,
+      onUpgrade: (db, oldV, newV) async {
+        if (oldV < 2) {
+          await db.execute('ALTER TABLE $_table ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0');
+          await _createUsers(db);
+        }
+      },
       onCreate: (db, version) async {
+        await _createUsers(db);
         await db.execute('''
           CREATE TABLE $_table (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -43,7 +51,8 @@ class DatabaseService {
             duration TEXT,
             symptoms TEXT,
             image_path TEXT,
-            result_json TEXT NOT NULL
+            result_json TEXT NOT NULL,
+            user_id INTEGER NOT NULL DEFAULT 0
           )
         ''');
         await db.execute('CREATE INDEX idx_scans_created ON $_table (created_at DESC)');
@@ -51,15 +60,40 @@ class DatabaseService {
     );
   }
 
+  static Future<void> _createUsers(Database db) async {
+    await db.execute('''
+      CREATE TABLE users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        salt TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  Future<int> insertUser(Map<String, Object?> values) async {
+    final db = await _database;
+    return db.insert('users', values, conflictAlgorithm: ConflictAlgorithm.abort);
+  }
+
+  Future<Map<String, Object?>?> findUserByEmail(String email) async {
+    final db = await _database;
+    final rows = await db.query('users', where: 'email = ?', whereArgs: [email], limit: 1);
+    return rows.isEmpty ? null : rows.first;
+  }
+
   Future<int> insertScan(ScanRecord record) async {
     final db = await _database;
     final map = record.toMap()..remove('id');
+    map['user_id'] = SettingsService.userId;
     return db.insert(_table, map, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<ScanRecord>> getAllScans() async {
     final db = await _database;
-    final rows = await db.query(_table, orderBy: 'id DESC');
+    final rows = await db.query(_table, where: 'user_id = ?', whereArgs: [SettingsService.userId], orderBy: 'id DESC');
     final out = <ScanRecord>[];
     for (final row in rows) {
       try {
@@ -73,14 +107,14 @@ class DatabaseService {
 
   Future<ScanRecord?> getLatestScan() async {
     final db = await _database;
-    final rows = await db.query(_table, orderBy: 'id DESC', limit: 1);
+    final rows = await db.query(_table, where: 'user_id = ?', whereArgs: [SettingsService.userId], orderBy: 'id DESC', limit: 1);
     if (rows.isEmpty) return null;
     return ScanRecord.fromMap(rows.first);
   }
 
   Future<int> countScans() async {
     final db = await _database;
-    final rows = await db.rawQuery('SELECT COUNT(*) AS c FROM $_table');
+    final rows = await db.rawQuery('SELECT COUNT(*) AS c FROM $_table WHERE user_id = ?', [SettingsService.userId]);
     return Sqflite.firstIntValue(rows) ?? 0;
   }
 
@@ -93,7 +127,7 @@ class DatabaseService {
 
   Future<void> clearAll() async {
     final db = await _database;
-    await db.delete(_table);
+    await db.delete(_table, where: 'user_id = ?', whereArgs: [SettingsService.userId]);
     await ImageService.deleteAllScanImages();
   }
 }

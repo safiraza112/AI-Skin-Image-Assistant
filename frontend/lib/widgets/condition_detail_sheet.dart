@@ -69,7 +69,7 @@ class _ConditionDetailSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: AppColors.slate200),
                   ),
-                  child: SkinPatternView(patternType: condition.patternType),
+                  child: ConditionImage(conditionId: condition.id, patternType: condition.patternType),
                 ),
                 const SizedBox(height: 12),
                 Text(condition.name, style: AppText.display(size: 18)),

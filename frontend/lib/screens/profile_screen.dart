@@ -6,7 +6,9 @@ import '../services/on_device_classifier.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../services/auth_service.dart';
 import 'history_screen.dart';
+import 'login_screen.dart';
 
 /// Screen 7: Profile, privacy controls, backend URL and system architecture.
 class ProfileScreen extends StatefulWidget {
@@ -93,13 +95,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          Text('Profile & System Info', style: AppText.display(size: 18)),
-          Text('SMI University • Software Engineering Project',
-              style: AppText.body(size: 11, color: AppColors.slate500)),
+          Text('My Profile', style: AppText.display(size: 18)),
+          Text('Account & settings', style: AppText.body(size: 11, color: AppColors.slate500)),
           const SizedBox(height: 12),
           _profileCard(),
-          const SizedBox(height: 12),
-          _supervisorCard(),
           const SizedBox(height: 12),
           _engineCard(),
           const SizedBox(height: 12),
@@ -107,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           _privacyCard(),
           const SizedBox(height: 12),
-          _architectureCard(),
+          _logoutButton(),
         ],
       ),
     );
@@ -129,55 +128,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 colors: [AppColors.teal600, AppColors.slate900],
               ),
             ),
-            child: Text('SR', style: AppText.display(size: 18, color: Colors.white)),
+            child: Text(_initials(), style: AppText.display(size: 18, color: Colors.white)),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppInfo.developer, style: AppText.display(size: 16)),
-                Text('Seat No: ${AppInfo.seatNo}',
-                    style: AppText.body(size: 12, weight: FontWeight.w600, color: AppColors.teal700)),
-                Text(AppInfo.department,
+                Text(SettingsService.userName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.display(size: 16)),
+                Text(SettingsService.userEmail,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(size: 11, color: AppColors.slate500)),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _supervisorCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.teal50,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.teal200),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('PROJECT SUPERVISOR', style: AppText.caps(size: 10, color: AppColors.teal700)),
-                const SizedBox(height: 2),
-                Text(AppInfo.supervisor,
-                    style: AppText.body(size: 12, weight: FontWeight.w800, color: AppColors.slate900)),
-                Text(AppInfo.university, style: AppText.body(size: 10, color: AppColors.slate600)),
-              ],
-            ),
-          ),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: AppColors.teal600, borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 18),
           ),
         ],
       ),
@@ -406,66 +370,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _archTile(String label, String value, {bool accent = false}) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.slate800.op(0.8),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.slate700.op(0.7)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(label, style: AppText.body(size: 10, color: AppColors.slate400)),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.body(size: 11, weight: FontWeight.w700, color: accent ? AppColors.teal300 : Colors.white),
-          ),
-        ],
-      ),
-    );
+  String _initials() {
+    final parts = SettingsService.userName.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    final a = parts.first[0];
+    final b = parts.length > 1 ? parts.last[0] : '';
+    return (a + b).toUpperCase();
   }
 
-  Widget _architectureCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.slate900, borderRadius: BorderRadius.circular(24)),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text('AI & BACKEND STACK', style: AppText.caps(size: 11, color: AppColors.teal400))),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald500.op(0.2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text('v1.0',
-                    style: AppText.body(size: 10, weight: FontWeight.w600, color: AppColors.emerald300)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.6,
-            children: [
-              _archTile('Mobile UI', 'Flutter & Dart'),
-              _archTile('Backend API', 'Python FastAPI'),
-              _archTile('CNN Model', '${AppInfo.modelName} (TF)', accent: true),
-              _archTile('Local Storage', 'SQLite (sqflite)', accent: true),
-            ],
-          ),
-        ],
+  Widget _logoutButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 46,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: AppColors.slate200),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        onPressed: () async {
+          await AuthService.logout();
+          if (!mounted) return;
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+            (_) => false,
+          );
+        },
+        icon: const Icon(Icons.logout_rounded, size: 18, color: AppColors.slate700),
+        label: Text('Log Out', style: AppText.body(size: 13, weight: FontWeight.w700, color: AppColors.slate700)),
       ),
     );
   }

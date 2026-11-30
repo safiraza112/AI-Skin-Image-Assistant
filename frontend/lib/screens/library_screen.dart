@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/conditions_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/skin_pattern.dart';
 import '../widgets/condition_detail_sheet.dart';
 
 /// Screen 5: Skin condition encyclopedia.
@@ -109,7 +110,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   onTap: () => showConditionDetailSheet(context, c),
                   child: Row(
                     children: [
-                      ScanThumbnail(imagePath: null, patternType: c.patternType, size: 56),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: ConditionImage(conditionId: c.id, patternType: c.patternType),
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

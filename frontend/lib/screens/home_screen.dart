@@ -372,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.slate100),
               ),
-              child: SkinPatternView(patternType: c.patternType),
+              child: ConditionImage(conditionId: c.id, patternType: c.patternType),
             ),
             const SizedBox(height: 8),
             UrgencyBadge(level: c.urgencyLevel, label: c.urgencyLabel),

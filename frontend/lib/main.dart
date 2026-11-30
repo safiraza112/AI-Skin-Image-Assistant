@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'screens/login_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/settings_service.dart';
@@ -41,7 +42,9 @@ class SkinAssistantApp extends StatelessWidget {
       title: 'AI Skin Image Assistant',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: SettingsService.disclaimerAccepted ? const MainShell() : const OnboardingScreen(),
+      home: !SettingsService.disclaimerAccepted
+          ? const OnboardingScreen()
+          : (SettingsService.isLoggedIn ? const MainShell() : const LoginScreen()),
     );
   }
 }

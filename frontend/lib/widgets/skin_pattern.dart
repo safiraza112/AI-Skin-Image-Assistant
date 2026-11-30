@@ -155,3 +155,23 @@ class SkinPatternView extends StatelessWidget {
     );
   }
 }
+
+
+/// Real photo from assets/conditions/<id>.jpg; falls back to the drawn
+/// illustration if the photo file is missing.
+class ConditionImage extends StatelessWidget {
+  final String conditionId;
+  final String patternType;
+  const ConditionImage({super.key, required this.conditionId, required this.patternType});
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/conditions/$conditionId.jpg',
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (_, __, ___) => SkinPatternView(patternType: patternType),
+    );
+  }
+}

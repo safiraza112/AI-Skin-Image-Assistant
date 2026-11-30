@@ -73,6 +73,28 @@ class SettingsService {
   static bool get useOnDevice => _getBool(_kUseOnDevice, true);
   static Future<void> setUseOnDevice(bool value) => _setBool(_kUseOnDevice, value);
 
+  // ---- Logged-in user session ----
+  static const String _kUserId = 'session_user_id';
+  static const String _kUserName = 'session_user_name';
+  static const String _kUserEmail = 'session_user_email';
+
+  static int get userId => int.tryParse(_getString(_kUserId, '')) ?? 0;
+  static String get userName => _getString(_kUserName, '');
+  static String get userEmail => _getString(_kUserEmail, '');
+  static bool get isLoggedIn => userId > 0;
+
+  static Future<void> setSession({required int id, required String name, required String email}) async {
+    await _setString(_kUserId, id.toString());
+    await _setString(_kUserName, name);
+    await _setString(_kUserEmail, email);
+  }
+
+  static Future<void> clearSession() async {
+    await _setString(_kUserId, '');
+    await _setString(_kUserName, '');
+    await _setString(_kUserEmail, '');
+  }
+
   static bool get stripMetadata => _getBool(_kStripMetadata, true);
   static Future<void> setStripMetadata(bool value) => _setBool(_kStripMetadata, value);
 
