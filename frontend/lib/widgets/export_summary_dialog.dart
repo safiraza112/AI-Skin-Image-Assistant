@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/conditions_data.dart';
+
 import '../models/prediction_result.dart';
 import '../services/image_service.dart';
+import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
 
@@ -13,7 +14,7 @@ String buildSummaryText(PredictionResult r) {
       .map((t) => '  - ${t.label}: ${t.probability.toStringAsFixed(1)}%')
       .join('\n');
   return 'AI Skin Screening Summary\n'
-      'Patient: ${AppInfo.developer} (${AppInfo.seatNo})\n'
+      'Patient: ${SettingsService.userName}\n'
       'Condition: ${r.conditionName} (${r.confidence.toStringAsFixed(1)}% confidence)\n'
       'Category: ${r.category}\n'
       'Body Area: ${r.bodyArea} (${r.duration})\n'
@@ -133,7 +134,7 @@ class _ExportDialogState extends State<_ExportDialog> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _row('Patient ID:', '${AppInfo.developer} (${AppInfo.seatNo})', bold: true),
+                  _row('Patient:', SettingsService.userName, bold: true),
                   _row('AI Prediction:', '${r.conditionName} (${r.confidence.toStringAsFixed(1)}%)',
                       valueColor: AppColors.teal700, bold: true),
                   _row('Affected Site:', '${r.bodyArea} • ${r.duration}'),
