@@ -153,6 +153,10 @@ jobs:
         working-directory: frontend
         run: flutter pub get
 
+      - name: Generate app icon
+        working-directory: frontend
+        run: dart run flutter_launcher_icons
+
       - name: Fix tflite_flutter Java/Kotlin target mismatch
         working-directory: frontend
         run: |
