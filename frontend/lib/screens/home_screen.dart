@@ -4,12 +4,26 @@ import 'package:intl/intl.dart';
 import '../data/conditions_data.dart';
 import '../models/scan_record.dart';
 import '../services/database_service.dart';
+import '../services/settings_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/condition_detail_sheet.dart';
 import '../widgets/skin_pattern.dart';
 import 'results_screen.dart';
+
+String _firstName() {
+  final parts = SettingsService.userName.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+  return parts.isEmpty ? 'there' : parts.first;
+}
+
+String _initials() {
+  final parts = SettingsService.userName.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+  if (parts.isEmpty) return '?';
+  final b = parts.length > 1 ? parts.last[0] : '';
+  return (parts.first[0] + b).toUpperCase();
+}
+
 
 /// Screen 2: Home dashboard.
 class HomeScreen extends StatefulWidget {
@@ -176,14 +190,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     colors: [AppColors.teal600, AppColors.emerald500],
                   ),
                 ),
-                child: Text('SR', style: AppText.display(size: 14, color: Colors.white, weight: FontWeight.w700)),
+                child: Text(_initials(), style: AppText.display(size: 14, color: Colors.white, weight: FontWeight.w700)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Assalam-o-Alaikum, Safi',
+                    Text('Assalam-o-Alaikum, ${_firstName()}',
                         style: AppText.body(size: 11, weight: FontWeight.w500, color: AppColors.slate400)),
                     Text('Skin Health Dashboard', style: AppText.display(size: 16)),
                   ],
